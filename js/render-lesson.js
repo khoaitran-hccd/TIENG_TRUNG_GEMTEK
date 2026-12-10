@@ -224,11 +224,11 @@ window.LessonRenderer = (function () {
         ${block.items
           .map(
             (s) => `
-          <div class="row-compact" style="padding:14px 16px;" data-speak="${esc(s.zh)}">
+          <div class="row-compact" style="padding:18px 20px;" data-speak="${esc(s.zh)}">
             <div>
-              <div class="hanzi-font" style="font-weight:700; font-size:1.3rem; line-height:1.35;">${esc(s.zh)}</div>
-              <div style="font-size:0.95rem; color:var(--accent); font-weight:600; margin-top:4px;">${esc(s.py)}</div>
-              <div style="font-size:0.95rem; color:var(--text-muted); margin-top:2px;">${esc(s.vi)}</div>
+              <div class="hanzi-font" style="font-weight:700; font-size:clamp(1.3rem, 2.2vw, 1.75rem); line-height:1.35;">${esc(s.zh)}</div>
+              <div style="font-size:clamp(0.95rem, 1.4vw, 1.12rem); color:var(--accent); font-weight:600; margin-top:6px;">${esc(s.py)}</div>
+              <div style="font-size:clamp(0.95rem, 1.4vw, 1.12rem); color:var(--text-muted); margin-top:4px;">${esc(s.vi)}</div>
             </div>
             <button type="button" class="speak-mini" data-speak="${esc(s.zh)}">🔊</button>
           </div>`
@@ -238,15 +238,16 @@ window.LessonRenderer = (function () {
     }
 
     if (block.type === "dialogue") {
-      return `<div class="list-compact">
+      return `<div class="dialogue-stack">
         ${block.lines
           .map(
             (l) => `
-          <div class="row-compact" style="border-left:3px solid ${l.role === "a" ? "var(--primary)" : "var(--accent)"};" data-speak="${esc(l.zh)}">
+          <div class="dialogue-row role-${l.role}" data-speak="${esc(l.zh)}">
             <div>
-              <span style="font-size:0.72rem; font-weight:700; color:${l.role === "a" ? "var(--primary)" : "var(--accent)"};">${esc(l.label)}</span>
-              <div class="hanzi-font" style="font-weight:700; font-size:1.12rem;">${esc(l.zh)}</div>
-              <div style="font-size:0.88rem; color:var(--text-muted);">${esc(l.py)} — ${esc(l.vi)}</div>
+              <span class="role-badge">${esc(l.label)}</span>
+              <div class="hanzi-font" style="font-weight:700; font-size:clamp(1.25rem, 2.2vw, 1.6rem); line-height:1.3;">${esc(l.zh)}</div>
+              <div style="font-size:clamp(0.92rem, 1.4vw, 1.08rem); color:var(--accent); font-weight:600; margin-top:3px;">${esc(l.py)}</div>
+              <div style="font-size:clamp(0.92rem, 1.4vw, 1.08rem); color:var(--text-muted); margin-top:2px;">${esc(l.vi)}</div>
             </div>
             <button type="button" class="speak-mini" data-speak="${esc(l.zh)}">🔊</button>
           </div>`
@@ -256,14 +257,14 @@ window.LessonRenderer = (function () {
     }
 
     if (block.type === "steps") {
-      return `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px; width:100%;">
+      return `<div class="steps-grid-2x2">
         ${block.items
           .map(
             (st) => `
-          <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:11px; padding:12px;">
-            <div style="font-size:0.74rem; font-weight:700; color:var(--primary);">${esc(st.num)}</div>
-            <strong style="display:block; margin:2px 0; font-size:0.95rem;">${esc(st.title)}</strong>
-            <span style="font-size:0.8rem; color:var(--text-muted);">${esc(st.desc)}</span>
+          <div style="border:1.5px solid var(--border); background:var(--surface-alt); border-radius:16px; padding:22px 24px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+            <div style="font-size:0.95rem; font-weight:700; color:var(--primary);">${esc(st.num)}</div>
+            <strong style="display:block; font-size:clamp(1.2rem, 2.2vw, 1.55rem); color:var(--text);">${esc(st.title)}</strong>
+            <span style="font-size:clamp(0.95rem, 1.5vw, 1.15rem); color:var(--text-muted); line-height:1.45;">${esc(st.desc)}</span>
           </div>`
           )
           .join("")}

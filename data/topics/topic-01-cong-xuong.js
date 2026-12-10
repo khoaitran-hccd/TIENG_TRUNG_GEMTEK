@@ -578,9 +578,36 @@ window.COURSE_TOPICS["topic-01"] = {
           ]
         },
         {
+          type: "vocab",
+          title: "20 Lỗi Thường Gặp Trong SMT",
+          items: [
+            { zh: "缺件", py: "quē jiàn", vi: "1. Thiếu linh kiện" },
+            { zh: "错件", py: "cuò jiàn", vi: "2. Sai linh kiện" },
+            { zh: "反件", py: "fǎn jiàn", vi: "3. Lắp ngược linh kiện" },
+            { zh: "立碑", py: "lì bēi", vi: "4. Linh kiện dựng đứng" },
+            { zh: "偏位", py: "piān wèi", vi: "5. Lệch vị trí" },
+            { zh: "桥连", py: "qiáo lián", vi: "6. Cầu hàn" },
+            { zh: "虚焊", py: "xū hàn", vi: "7. Hàn thiếu" },
+            { zh: "多锡", py: "duō xī", vi: "8. Thừa thiếc" },
+            { zh: "少锡", py: "shǎo xī", vi: "9. Thiếu thiếc" },
+            { zh: "锡珠", py: "xī zhū", vi: "10. Hạt thiếc" },
+            { zh: "连锡", py: "lián xī", vi: "11. Dính thiếc" },
+            { zh: "短路", py: "duǎn lù", vi: "12. Chập mạch" },
+            { zh: "开路", py: "kāi lù", vi: "13. Hở mạch" },
+            { zh: "极性错", py: "jí xìng cuò", vi: "14. Sai cực tính" },
+            { zh: "漏印", py: "lòu yìn", vi: "15. In thiếu (thiếu kem hàn)" },
+            { zh: "偏印", py: "piān yìn", vi: "16. In lệch (kem hàn lệch)" },
+            { zh: "锡膏少", py: "xī gāo shǎo", vi: "17. Ít kem hàn" },
+            { zh: "锡膏多", py: "xī gāo duō", vi: "18. Nhiều kem hàn" },
+            { zh: "元件损坏", py: "yuán jiàn sǔn huài", vi: "19. Linh kiện hư hỏng" },
+            { zh: "板弯", py: "bǎn wān", vi: "20. Cong vênh PCB" }
+          ]
+        },
+        {
           type: "sentences",
           title: "Mẫu câu Phát hiện & Cải thiện",
           items: [
+            { zh: "品质源于细节，细节决定成败！", py: "Pǐnzhì yuányú xìjié, xìjié juédìng chéngbài!", vi: "Chất lượng đến từ chi tiết, chi tiết quyết định thành bại!" },
             { zh: "出现质量问题了。", py: "Chūxiàn zhìliàng wèntí le.", vi: "Đã phát sinh vấn đề chất lượng." },
             { zh: "发现了NG产品。", py: "Fāxiàn le NG chǎnpǐn.", vi: "Đã phát hiện sản phẩm NG." },
             { zh: "有多少个不良品？", py: "Yǒu duōshǎo ge bùliángpǐn?", vi: "Có bao nhiêu sản phẩm lỗi?" },
