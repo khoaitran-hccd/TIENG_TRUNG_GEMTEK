@@ -75,11 +75,6 @@
     const list = window.COURSE_REGISTRY;
 
     homeView.innerHTML = `
-      <div class="home-title-band">
-        <h2>Lộ trình 7 Chủ đề Giao tiếp</h2>
-        <p>Kéo hoặc bấm để chọn chủ đề</p>
-      </div>
-
       <div class="carousel-stage" id="carouselStage">
         <button type="button" class="carousel-arrow prev" id="carPrev" title="Chủ đề trước">‹</button>
         <button type="button" class="carousel-arrow next" id="carNext" title="Chủ đề sau">›</button>
@@ -115,52 +110,57 @@
     const dots = Array.from(homeView.querySelectorAll(".carousel-dot"));
     const stage = homeView.querySelector("#carouselStage");
 
-    function layoutCarousel() {
+    let currentPos = carouselIdx;
+    let isDragging = false;
+    let dragMoved = false;
+    let startX = 0;
+    let startPos = 0;
+
+    function layoutAt(pos, instant = false) {
       const isMobile = window.innerWidth < 640;
       const stepX = isMobile ? 64 : 58;
+      const rounded = Math.round(pos);
 
       cards.forEach((card, i) => {
-        const offset = i - carouselIdx;
+        const offset = i - pos;
         const abs = Math.abs(offset);
-        card.classList.toggle("is-center", offset === 0);
+        card.style.transition = instant ? "none" : "";
+        card.classList.toggle("is-center", i === rounded && abs < 0.45);
 
-        if (offset === 0) {
-          card.style.transform = "translateX(0) scale(1)";
-          card.style.opacity = "1";
-          card.style.zIndex = "10";
-          card.style.pointerEvents = "auto";
-        } else if (abs === 1) {
-          card.style.transform = `translateX(${offset * stepX}%) scale(0.84)`;
-          card.style.opacity = "0.72";
-          card.style.zIndex = "7";
-          card.style.pointerEvents = "auto";
-        } else if (abs === 2) {
-          card.style.transform = `translateX(${offset * stepX * 0.92}%) scale(0.70)`;
-          card.style.opacity = "0.36";
-          card.style.zIndex = "4";
+        if (abs <= 2.6) {
+          const scale = Math.max(0.55, 1 - abs * 0.16);
+          const opacity = Math.max(0, 1 - abs * 0.34);
+          const zIndex = Math.round(20 - abs * 5);
+          card.style.transform = `translateX(${offset * stepX}%) scale(${scale.toFixed(3)})`;
+          card.style.opacity = opacity.toFixed(3);
+          card.style.zIndex = String(zIndex);
           card.style.pointerEvents = "auto";
         } else {
-          card.style.transform = `translateX(${offset * stepX}%) scale(0.55)`;
+          card.style.transform = `translateX(${Math.sign(offset) * 160}%) scale(0.55)`;
           card.style.opacity = "0";
           card.style.zIndex = "1";
           card.style.pointerEvents = "none";
         }
       });
 
-      dots.forEach((d, i) => d.classList.toggle("active", i === carouselIdx));
+      dots.forEach((d, i) => d.classList.toggle("active", i === rounded));
+    }
+
+    function snapTo(targetIdx) {
+      carouselIdx = Math.max(0, Math.min(list.length - 1, targetIdx));
+      currentPos = carouselIdx;
+      layoutAt(currentPos, false);
     }
 
     function moveCarousel(delta) {
-      carouselIdx = (carouselIdx + delta + list.length) % list.length;
-      layoutCarousel();
+      snapTo((carouselIdx + delta + list.length) % list.length);
     }
 
     cards.forEach((card, i) => {
-      card.addEventListener("click", (e) => {
+      card.addEventListener("click", () => {
         if (dragMoved) return;
         if (i !== carouselIdx) {
-          carouselIdx = i;
-          layoutCarousel();
+          snapTo(i);
         } else {
           enterTopic(list[i]);
         }
@@ -168,10 +168,7 @@
     });
 
     dots.forEach((dot, i) => {
-      dot.addEventListener("click", () => {
-        carouselIdx = i;
-        layoutCarousel();
-      });
+      dot.addEventListener("click", () => snapTo(i));
     });
 
     homeView.querySelector("#carPrev").addEventListener("click", (e) => {
@@ -183,37 +180,41 @@
       moveCarousel(1);
     });
 
-    // Filmstrip drag / touch swipe
-    let startX = 0;
-    let dragging = false;
-    let dragMoved = false;
-
-    stage.addEventListener("mousedown", (e) => {
+    // Real-time 60fps Pointer Drag-and-Snap (Mouse + Touch)
+    stage.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".carousel-arrow")) return;
-      dragging = true;
+      isDragging = true;
       dragMoved = false;
       startX = e.clientX;
-    });
-    window.addEventListener("mouseup", (e) => {
-      if (!dragging) return;
-      dragging = false;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 45) {
-        dragMoved = true;
-        moveCarousel(dx < 0 ? 1 : -1);
-        setTimeout(() => { dragMoved = false; }, 50);
-      }
+      startPos = carouselIdx;
+      stage.setPointerCapture(e.pointerId);
     });
 
-    stage.addEventListener("touchstart", (e) => {
-      startX = e.changedTouches[0].screenX;
-    }, { passive: true });
-    stage.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].screenX - startX;
-      if (Math.abs(dx) > 45) {
-        moveCarousel(dx < 0 ? 1 : -1);
+    stage.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) dragMoved = true;
+      const dragUnit = Math.min(340, window.innerWidth * 0.55);
+      currentPos = Math.max(-0.35, Math.min(list.length - 0.65, startPos - dx / dragUnit));
+      layoutAt(currentPos, true);
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      const dx = e.clientX - startX;
+      let target = Math.round(currentPos);
+      // Quick flick threshold
+      if (target === startPos && Math.abs(dx) > 45) {
+        target = startPos + (dx < 0 ? 1 : -1);
       }
-    }, { passive: true });
+      snapTo(target);
+      setTimeout(() => { dragMoved = false; }, 60);
+    }
+
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
 
     window.setPageKeyHandler((e) => {
       if (e.key === "ArrowLeft") moveCarousel(-1);
@@ -221,7 +222,7 @@
       else if (e.key === "Enter") enterTopic(list[carouselIdx]);
     });
 
-    layoutCarousel();
+    layoutAt(currentPos, false);
   }
 
   function openTopic(topicData) {

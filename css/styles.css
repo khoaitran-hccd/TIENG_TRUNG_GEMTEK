@@ -256,6 +256,7 @@ html, body {
   perspective: 1400px;
   cursor: grab;
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 .carousel-stage:active {
@@ -264,8 +265,8 @@ html, body {
 
 .carousel-card {
   position: absolute;
-  width: min(460px, 84vw);
-  height: min(370px, 56dvh);
+  width: min(500px, 84vw);
+  height: min(420px, 66dvh);
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 22px;
