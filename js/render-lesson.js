@@ -288,16 +288,14 @@ window.LessonRenderer = (function () {
               <h3>${esc(b.title)}</h3>
               <span class="pill-btn" style="cursor:default;">${idx + 1} / ${slides.length}</span>
             </div>
-            ${b.desc ? `<p class="slide-sub">${esc(b.desc)}</p>` : ""}
             <div class="slide-body">
               ${renderSlideContent(b)}
             </div>
           </div>
 
           <div class="bottom-bar">
-            <button type="button" class="btn" id="lsPrev" ${idx === 0 ? "disabled style='opacity:0.45;'" : ""}>← Trước</button>
-            <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Chạm vào từ/câu để nghe 🔊</div>
-            <button type="button" class="btn btn-primary" id="lsNext">${isLast ? "Ôn Thẻ →" : "Tiếp →"}</button>
+            <button type="button" class="btn" id="lsPrev" ${idx === 0 ? "disabled style='opacity:0.45;'" : ""}>Trước</button>
+            <button type="button" class="btn btn-primary" id="lsNext">${isLast ? "Ôn Thẻ" : "Tiếp"}</button>
           </div>
         </div>
       `;

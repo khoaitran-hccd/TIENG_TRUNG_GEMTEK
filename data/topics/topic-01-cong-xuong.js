@@ -16,7 +16,7 @@ window.COURSE_TOPICS["topic-01"] = {
       blocks: [
         {
           type: "phonetics_grouped",
-          title: "1. Bảng Thanh Mẫu (21 Phụ âm đầu)",
+          title: "Bảng Thanh Mẫu",
           desc: "Gom theo vị trí phát âm — bấm vào TỪNG ÂM để nghe riêng cách đọc.",
           groups: [
             {
@@ -76,7 +76,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "tones",
-          title: "2. Bốn Thanh Điệu & Luyện Nghe Từng Thanh",
+          title: "Bốn Thanh Điệu",
           desc: "Quan sát đường đi cao độ (1→5) và bấm từng âm tiết để phân biệt thanh điệu.",
           tones: [
             { num: 1, name: "Thanh 1 (ˉ)", desc: "Cao & ngang (55)", ex: "mā", zh: "妈" },
@@ -92,7 +92,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "phonetics_grouped",
-          title: "3. Bảng Vận Mẫu (Nguyên âm Đơn, Kép & Mũi)",
+          title: "Bảng Vận Mẫu",
           desc: "Bấm vào TỪNG VẬN MẪU để nghe cách đọc chuẩn.",
           groups: [
             {
@@ -148,7 +148,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "rules",
-          title: "3. Quy tắc Biến điệu Quan trọng",
+          title: "Quy tắc Biến điệu",
           items: [
             {
               title: "Biến điệu Thanh 3",
@@ -179,7 +179,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "vocab",
-          title: "4. Từ vựng Công xưởng theo Vận mẫu (40 từ)",
+          title: "Từ vựng theo Vận mẫu",
           desc: "Luyện phát âm chuẩn các vận mẫu qua từ vựng thực tế dùng ngay trên chuyền.",
           items: [
             { zh: "拉", py: "lā", vi: "Kéo", note: "Vận mẫu a" },
@@ -230,7 +230,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "vocab",
-          title: "5. Số đếm (0–1000) & Đại từ xưng hô",
+          title: "Số đếm & Đại từ xưng hô",
           desc: "Lưu ý: số 1 đọc là yāo khi đọc mã liệu/số điện thoại; số 2 dùng liǎng khi đi với lượng từ (2 cái = 两个 liǎng gè).",
           items: [
             { zh: "零", py: "líng", vi: "Số 0" },
@@ -246,7 +246,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "sentences",
-          title: "6. Khẩu lệnh Điều hành & Phản hồi nhanh",
+          title: "Khẩu lệnh & Phản hồi",
           items: [
             { zh: "快一点！", py: "Kuài yìdiǎn!", vi: "Nhanh lên!" },
             { zh: "慢一点！", py: "Màn yìdiǎn!", vi: "Chậm lại một chút!" },
@@ -275,7 +275,7 @@ window.COURSE_TOPICS["topic-01"] = {
       blocks: [
         {
           type: "vocab",
-          title: "1. Từ vựng Chuyên ngành Họp đầu ca & Nhân sự (28 từ)",
+          title: "Từ vựng Họp đầu ca & Nhân sự",
           desc: "Mẹo: Sử dụng 多能工 (Multi) linh hoạt để hỗ trợ các vị trí nghẽn chuyền hoặc thiếu người.",
           items: [
             { zh: "早会", py: "zǎohuì", vi: "Họp ca đầu giờ", exZh: "大家集合开早会", exPy: "Dàjiā jíhé kāi zǎohuì le!", exVi: "Mọi người tập trung họp đầu giờ!" },
@@ -310,7 +310,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "sentences",
-          title: "2. Mẫu câu Quản lý nhân sự & Điểm danh",
+          title: "Mẫu câu Nhân sự & Điểm danh",
           items: [
             { zh: "大家集合开早会，现在开始点名。", py: "Dàjiā jíhé kāi zǎohuì, xiànzài kāishǐ diǎnmíng.", vi: "Mọi người tập hợp họp đầu giờ, bây giờ bắt đầu điểm danh." },
             { zh: "今天出勤三十人，两人请假，一人迟到。", py: "Jīntiān chūqín sānshí rén, liǎng rén qǐngjià, yì rén chídào.", vi: "Hôm nay đi làm 30 người, 2 người xin nghỉ phép, 1 người đi muộn." },
@@ -320,7 +320,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "radicals",
-          title: "3. Mở rộng vốn từ theo 8 Chữ Gốc (Bấm từng từ để nghe)",
+          title: "Mở rộng theo Chữ Gốc",
           desc: "Học 1 chữ gốc để suy ra 6–8 từ ghép công xưởng cực nhanh.",
           items: [
             {
@@ -430,7 +430,7 @@ window.COURSE_TOPICS["topic-01"] = {
       blocks: [
         {
           type: "radicals",
-          title: "1. Chữ Gốc 料 (liào – Vật Tư)",
+          title: "Chữ Gốc 料",
           desc: "Ghi nhớ các động từ đi kèm 料: 备 (chuẩn bị), 领 (nhận), 发 (phát), 退 (trả), 接 (nối), 缺 (thiếu), 错 (sai).",
           items: [
             {
@@ -450,7 +450,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "vocab",
-          title: "2. Từ vựng Vật tư & Chuyền SMT (49 từ)",
+          title: "Từ vựng Vật tư & SMT",
           desc: "Gồm 25 từ vật tư cơ bản và 24 thuật ngữ chuyên sâu (WIP, truy xuất, phòng lỗi, Changeover).",
           items: [
             { zh: "料号", py: "liàohào", vi: "Mã vật liệu (Part Number)" },
@@ -504,7 +504,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "sentences",
-          title: "3. Mẫu câu Kiểm tra mã liệu, Cấp liệu & Nối liệu",
+          title: "Mẫu câu Mã liệu, Cấp liệu & Nối liệu",
           items: [
             { zh: "这个料号跟 BOM 单对不上。", py: "Zhège liàohào gēn BOM dān duì bù shàng.", vi: "Mã liệu này không khớp với bảng BOM." },
             { zh: "扫描标签，确认是不是正确的料。", py: "Sǎomiáo biāoqiān, quèrèn shì bù shì zhèngquè de liào.", vi: "Quét tem nhãn, xác nhận xem có đúng liệu không." },
@@ -519,7 +519,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "sentences",
-          title: "4. Mẫu câu Xử lý sự cố Sai/Lẫn liệu, WIP & Đổi đơn (Changeover)",
+          title: "Mẫu câu Xử lý sự cố & Đổi đơn",
           items: [
             { zh: "换料后一定要让 IPQC 确认。", py: "Huànliào hòu yīdìng yào ràng IPQC quèrèn.", vi: "Sau khi đổi liệu nhất định phải bảo IPQC xác nhận." },
             { zh: "这两盘料混在一起了，赶紧隔离！", py: "Zhè liǎng pán liào hùn zài yīqǐ le, gǎnjǐn gélí!", vi: "Hai cuộn liệu này bị lẫn vào nhau rồi, mau cách ly ngay!" },
@@ -545,7 +545,7 @@ window.COURSE_TOPICS["topic-01"] = {
       blocks: [
         {
           type: "radicals",
-          title: "1. Chữ Gốc 检 (jiǎn – Kiểm tra) theo Quy trình Chất lượng",
+          title: "Chữ Gốc 检",
           items: [
             {
               root: "检", py: "jiǎn", meaning: "Kiểm tra chất lượng",
@@ -560,7 +560,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "vocab",
-          title: "2. Từ vựng Chất lượng & Hành động Xử lý (15 từ)",
+          title: "Từ vựng Chất lượng & Xử lý",
           items: [
             { zh: "质量", py: "zhìliàng", vi: "Chất lượng" },
             { zh: "不良", py: "bùliáng", vi: "Lỗi" },
@@ -579,7 +579,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "sentences",
-          title: "3. Mẫu câu Phát hiện, Hỏi nguyên nhân & Cải thiện",
+          title: "Mẫu câu Phát hiện & Cải thiện",
           items: [
             { zh: "出现质量问题了。", py: "Chūxiàn zhìliàng wèntí le.", vi: "Đã phát sinh vấn đề chất lượng." },
             { zh: "发现了NG产品。", py: "Fāxiàn le NG chǎnpǐn.", vi: "Đã phát hiện sản phẩm NG." },
@@ -593,7 +593,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "dialogue",
-          title: "4. Hội thoại Thực chiến: Chủ quản & Leader",
+          title: "Hội thoại: Chủ quản & Leader",
           lines: [
             { role: "a", label: "Chủ quản", zh: "今天有质量问题吗？", py: "Jīntiān yǒu zhìliàng wèntí ma?", vi: "Hôm nay có vấn đề chất lượng không?" },
             { role: "b", label: "Leader", zh: "有，发现了一些 NG 产品。", py: "Yǒu, fāxiàn le yīxiē NG chǎnpǐn.", vi: "Có, đã phát hiện một số sản phẩm NG." },
@@ -605,7 +605,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "steps",
-          title: "5. Quy trình 4 bước giao tiếp của Leader khi có lỗi",
+          title: "Quy trình 4 bước của Leader",
           items: [
             { num: "Bước 1", title: "Báo cáo", desc: "Thông báo ngay sự cố chất lượng (BGA sai linh kiện, NG sau AOI, lỗi lặp lại SMT)." },
             { num: "Bước 2", title: "Mô tả lỗi", desc: "Nêu rõ hiện tượng bất thường trên chuyền." },
@@ -627,7 +627,7 @@ window.COURSE_TOPICS["topic-01"] = {
       blocks: [
         {
           type: "steps",
-          title: "1. Hành trình Nghiệp vụ 4 bước của Leader",
+          title: "Nghiệp vụ 4 bước của Leader",
           items: [
             { num: "01", title: "Họp Đầu Ca", desc: "Điểm danh (点名) và phân công vị trí (安排)." },
             { num: "02", title: "Quản Lý Vật Liệu", desc: "Đối chiếu (核对), bổ sung kịp thời (及时补料), chống sai liệu (防止错料)." },
@@ -637,7 +637,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "vocab",
-          title: "2. Từ vựng Tổ chức & Kỷ luật",
+          title: "Từ vựng Tổ chức & Kỷ luật",
           items: [
             { zh: "管理", py: "guǎnlǐ", vi: "Quản lý" },
             { zh: "安排", py: "ānpái", vi: "Sắp xếp" },
@@ -651,7 +651,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "sentences",
-          title: "3. Cấu trúc Báo cáo Tổng kết Cuối ca & Bàn giao",
+          title: "Báo cáo Cuối ca & Bàn giao",
           items: [
             { zh: "今天的生产任务已经完成了。", py: "Jīntiān de shēngchǎn rènwu yǐjīng wánchéng le.", vi: "Nhiệm vụ sản xuất hôm nay đã hoàn thành." },
             { zh: "我们已经安排好人员和物料。", py: "Wǒmen yǐjīng ānpái hǎo rényuán hé wùliào.", vi: "Chúng tôi đã sắp xếp ổn thỏa nhân sự và vật liệu." },
@@ -664,7 +664,7 @@ window.COURSE_TOPICS["topic-01"] = {
         },
         {
           type: "dialogue",
-          title: "4. Hội thoại Thực chiến: Báo cáo Cuối ca",
+          title: "Hội thoại: Báo cáo Cuối ca",
           lines: [
             { role: "a", label: "Chủ quản", zh: "今天生产线有什么问题吗？", py: "Jīntiān shēngchǎnxiàn yǒu shénme wèntí ma?", vi: "Tình hình trên chuyền hôm nay thế nào?" },
             { role: "b", label: "Leader", zh: "主管，今天的目标已经完成了。", py: "Zhǔguǎn, jīntiān de mùbiāo yǐjīng wánchéng le.", vi: "Chủ quản, mục tiêu hôm nay đã hoàn thành rồi." },
