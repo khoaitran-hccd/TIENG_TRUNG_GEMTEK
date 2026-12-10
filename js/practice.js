@@ -327,9 +327,10 @@ window.PracticeEngine = (function () {
         speakKind = "vocab";
         window.AppSpeech.showToast("Buổi này chưa có dữ liệu mục này, chuyển sang Từ vựng.");
         questions = shuffle(getPool("vocab")).slice(0, 12);
+      } else if (quizType === "speak" && speakKind === "phonetic") {
+        questions = shuffle(pool);
       } else {
-        const limit = quizType === "speak" && speakKind === "phonetic" ? Math.min(20, pool.length) : Math.min(12, pool.length);
-        questions = shuffle(pool).slice(0, limit);
+        questions = shuffle(pool).slice(0, Math.min(12, pool.length));
       }
       qIdx = 0;
       score = 0;
@@ -340,10 +341,11 @@ window.PracticeEngine = (function () {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       const tips = window.AppSpeech.getArticulationTips(item.py);
 
+      const isEndlessPhonetic = speakKind === "phonetic";
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="pill-btn" style="cursor:default;">Câu ${qIdx + 1} / ${total}</span>
+            <span class="pill-btn" style="cursor:default;">${isEndlessPhonetic ? `Đã luyện: ${qIdx + 1} (Liên tục)` : `Câu ${qIdx + 1} / ${total}`}</span>
             <button type="button" class="pill-btn ${speakKind === "phonetic" ? "active" : ""}" id="spPhonetic">Phát âm (Ngẫu nhiên)</button>
             <button type="button" class="pill-btn ${speakKind === "vocab" ? "active" : ""}" id="spVocab">Từ vựng</button>
             <button type="button" class="pill-btn ${speakKind === "sentence" ? "active" : ""}" id="spSentence">Mẫu câu</button>
@@ -383,7 +385,7 @@ window.PracticeEngine = (function () {
 
         <div class="bottom-bar">
           <button type="button" class="btn" id="spPrev" ${qIdx === 0 ? "disabled style='opacity:0.45;'" : ""}>← Câu trước</button>
-          <button type="button" class="btn btn-primary" id="spNext">${qIdx === total - 1 ? "Xem kết quả →" : "Câu tiếp →"}</button>
+          <button type="button" class="btn btn-primary" id="spNext">${!isEndlessPhonetic && qIdx === total - 1 ? "Xem kết quả →" : "Câu tiếp →"}</button>
         </div>
       `;
 
@@ -598,27 +600,32 @@ window.PracticeEngine = (function () {
       const box = container.querySelector("#qzBody");
 
       if (qIdx >= total) {
-        cleanup();
-        const pct = Math.round((score / total) * 100);
-        const hasNext = topic.sessions.findIndex((s) => s.id === currentSession.id) < topic.sessions.length - 1;
-        box.innerHTML = `
-          <div style="margin:auto; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
-            <div style="width:110px; height:110px; border-radius:50%; background:var(--primary-soft); border:4px solid var(--primary); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--primary);">
-              <strong style="font-size:1.8rem;">${score}/${total}</strong>
-              <span style="font-size:0.85rem;">${pct}%</span>
-            </div>
-            <h3 style="margin:0; font-size:1.35rem;">Hoàn thành!</h3>
-            <p style="margin:0; font-size:0.95rem; color:var(--text-muted);">${pct >= 80 ? "Xuất sắc! Bạn đã nắm vững phần này." : "Ôn thêm rồi làm lại để đạt điểm cao hơn nhé."}</p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-              <button type="button" class="btn" id="qzRetry">🔄 Làm lại</button>
-              ${hasNext ? `<button type="button" class="btn btn-primary" id="qzNextSess">Sang buổi tiếp theo →</button>` : ""}
-            </div>
-          </div>`;
-        box.querySelector("#qzRetry").addEventListener("click", startQuiz);
-        if (hasNext && onNextSession) {
-          box.querySelector("#qzNextSess").addEventListener("click", onNextSession);
+        if (quizType === "speak" && speakKind === "phonetic") {
+          questions = shuffle(pool);
+          qIdx = 0;
+        } else {
+          cleanup();
+          const pct = Math.round((score / total) * 100);
+          const hasNext = topic.sessions.findIndex((s) => s.id === currentSession.id) < topic.sessions.length - 1;
+          box.innerHTML = `
+            <div style="margin:auto; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="width:110px; height:110px; border-radius:50%; background:var(--primary-soft); border:4px solid var(--primary); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--primary);">
+                <strong style="font-size:1.8rem;">${score}/${total}</strong>
+                <span style="font-size:0.85rem;">${pct}%</span>
+              </div>
+              <h3 style="margin:0; font-size:1.35rem;">Hoàn thành!</h3>
+              <p style="margin:0; font-size:0.95rem; color:var(--text-muted);">${pct >= 80 ? "Xuất sắc! Bạn đã nắm vững phần này." : "Ôn thêm rồi làm lại để đạt điểm cao hơn nhé."}</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn" id="qzRetry">🔄 Làm lại</button>
+                ${hasNext ? `<button type="button" class="btn btn-primary" id="qzNextSess">Sang buổi tiếp theo →</button>` : ""}
+              </div>
+            </div>`;
+          box.querySelector("#qzRetry").addEventListener("click", startQuiz);
+          if (hasNext && onNextSession) {
+            box.querySelector("#qzNextSess").addEventListener("click", onNextSession);
+          }
+          return;
         }
-        return;
       }
 
       answered = false;
@@ -655,7 +662,7 @@ window.PracticeEngine = (function () {
               (o, i) => `
             <button type="button" class="quiz-opt" data-zh="${o.zh}">
               <span style="width:30px; height:30px; border-radius:8px; background:#fff; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0;">${letters[i]}</span>
-              <span>${quizType === "listen" ? `<strong class="hanzi-font" style="font-size:1.35rem;">${o.zh}</strong> — ${o.vi}` : o.vi}</span>
+              <span>${quizType === "listen" ? `<strong class="hanzi-font" style="font-size:1.35rem;">${o.zh}</strong> <span class="opt-py hidden" style="color:var(--accent); font-weight:600;">(${o.py})</span> — ${o.vi}` : o.vi}</span>
             </button>`
             )
             .join("")}
@@ -689,6 +696,8 @@ window.PracticeEngine = (function () {
 
         optBtns.forEach((b) => {
           b.disabled = true;
+          const opPy = b.querySelector(".opt-py");
+          if (opPy) opPy.classList.remove("hidden");
           if (b.getAttribute("data-zh") === item.zh) b.classList.add("correct");
         });
         if (!isOk) btn.classList.add("wrong");
