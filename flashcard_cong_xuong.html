@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flashcard Tiếng Trung Công Xưởng (28 Từ)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f5f3ee;
@@ -35,7 +33,7 @@
 
     body {
       margin: 0;
-      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
@@ -302,7 +300,7 @@
     }
 
     .hanzi {
-      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Heiti SC', sans-serif;
       font-size: clamp(2.4rem, 9vw, 3.6rem);
       font-weight: 700;
       color: var(--text);
@@ -357,7 +355,7 @@
     }
 
     .example-zh {
-      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Heiti SC', sans-serif;
       font-size: 1rem;
       font-weight: 700;
       color: var(--text);
@@ -628,7 +626,7 @@
     }
 
     .vocab-zh {
-      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Heiti SC', sans-serif;
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--text);
@@ -681,6 +679,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app-container">
     <!-- Header -->
@@ -706,7 +705,9 @@
     <section id="flashcardView" class="view">
       <div class="toolbar">
         <div class="progress-wrap">
-          <div class="progress-bar"><div class="progress-fill" id="fcProgressFill"></div></div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="fcProgressFill"></div>
+          </div>
           <span class="progress-text" id="fcProgressText">1 / 28</span>
         </div>
         <div class="toolbar-btns">
@@ -743,7 +744,8 @@
               <div class="example-box hidden" id="fcExampleBox">
                 <div class="example-header">
                   <span>Mẫu câu</span>
-                  <button class="pill-btn" id="fcSpeakExample" type="button" style="padding: 3px 10px; font-size: 0.75rem;">🔊 Nghe câu</button>
+                  <button class="pill-btn" id="fcSpeakExample" type="button"
+                    style="padding: 3px 10px; font-size: 0.75rem;">🔊 Nghe câu</button>
                 </div>
                 <div class="example-zh" id="fcExampleZh"></div>
                 <div class="example-py" id="fcExamplePy"></div>
@@ -771,7 +773,9 @@
     <section id="quizView" class="view hidden">
       <div class="toolbar">
         <div class="progress-wrap">
-          <div class="progress-bar"><div class="progress-fill" id="qzProgressFill"></div></div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="qzProgressFill"></div>
+          </div>
           <span class="progress-text" id="qzProgressText">Câu 1 / 28</span>
         </div>
         <button class="pill-btn" id="qzRestartBtn">🔄 Làm lại</button>
@@ -800,14 +804,16 @@
           </div>
           <h2 style="margin: 0; font-size: 1.25rem;">Hoàn thành bài kiểm tra!</h2>
           <p id="qzSummaryText" style="margin: 0; color: var(--text-muted); font-size: 0.92rem;"></p>
-          <button class="btn btn-primary" id="qzRetryBtn" style="width: 100%; max-width: 280px;">🔄 Kiểm tra lại từ đầu</button>
+          <button class="btn btn-primary" id="qzRetryBtn" style="width: 100%; max-width: 280px;">🔄 Kiểm tra lại từ
+            đầu</button>
         </div>
       </div>
     </section>
 
     <!-- LIST MODE -->
     <section id="listView" class="view hidden">
-      <input type="search" class="search-box" id="searchInput" placeholder="Tìm theo chữ Hán, Pinyin hoặc nghĩa tiếng Việt..." />
+      <input type="search" class="search-box" id="searchInput"
+        placeholder="Tìm theo chữ Hán, Pinyin hoặc nghĩa tiếng Việt..." />
       <div class="vocab-list" id="vocabList" style="margin-top: 12px;"></div>
     </section>
   </div>
@@ -895,7 +901,7 @@
 
       const voices = window.speechSynthesis.getVoices();
       const zhVoice = voices.find(v => v.lang.toLowerCase().startsWith('zh-cn'))
-                   || voices.find(v => v.lang.toLowerCase().startsWith('zh'));
+        || voices.find(v => v.lang.toLowerCase().startsWith('zh'));
       if (zhVoice) utter.voice = zhVoice;
 
       if (btnEl) {
@@ -1245,4 +1251,5 @@
     renderFlashcard();
   </script>
 </body>
+
 </html>
