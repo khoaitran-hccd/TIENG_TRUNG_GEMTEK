@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Tiếng Trung Công Xưởng (28 Từ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface-soft: #faf8f4;
+      --border: #e4dfd5;
+      --text: #1f2933;
+      --text-muted: #616e7c;
+      --primary: #2f5d3a;
+      --primary-hover: #24492d;
+      --primary-light: #e9f2eb;
+      --accent: #c86d2d;
+      --accent-light: #fdf1e8;
+      --danger: #c0392b;
+      --danger-light: #fdeceb;
+      --success: #227a44;
+      --success-light: #e7f6ec;
+      --shadow: 0 10px 30px rgba(31, 41, 51, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Progress & Controls Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Flashcard Stage */
+    .stage {
+      perspective: 1200px;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 360px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #ffffff 0%, #faf8f4 100%);
+    }
+
+    .card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .badge.known {
+      background: var(--success-light);
+      border-color: #b7e4c7;
+      color: var(--success);
+    }
+
+    .speak-btn {
+      border: 1px solid var(--border);
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .speak-btn:hover {
+      background: #dcebe0;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.96);
+    }
+
+    .speak-btn.speaking {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin: auto 0;
+    }
+
+    .hanzi {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: clamp(2.4rem, 9vw, 3.6rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .pinyin {
+      font-size: clamp(1.1rem, 4vw, 1.35rem);
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .pinyin.hidden-pinyin {
+      filter: blur(6px);
+      opacity: 0.45;
+      transition: all 0.2s ease;
+    }
+
+    .meaning {
+      font-size: clamp(1.3rem, 5vw, 1.7rem);
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.35;
+    }
+
+    .example-box {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .example-zh {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .example-py {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .example-vi {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .card-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Action Controls under Flashcard */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      min-height: 48px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-unknown {
+      background: var(--danger-light);
+      border-color: #f5c6c2;
+      color: var(--danger);
+    }
+
+    .btn-known {
+      background: var(--success-light);
+      border-color: #b7e4c7;
+      color: var(--success);
+    }
+
+    /* Quiz Mode */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .quiz-question {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .quiz-options {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+      min-height: 54px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .quiz-feedback {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-feedback.show {
+      display: flex;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid #b7e4c7;
+    }
+
+    .quiz-feedback.err {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #f5c6c2;
+    }
+
+    .quiz-summary {
+      text-align: center;
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+    }
+
+    .score-circle strong {
+      font-size: 1.7rem;
+      line-height: 1.1;
+    }
+
+    /* List Mode */
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vocab-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vocab-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .vocab-top {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vocab-zh {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .vocab-py {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .vocab-vi {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .vocab-ex {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2933;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>Tiếng Trung Công Xưởng</h1>
+        <span id="statsSubtitle">28 từ vựng • Đã thuộc 0/28</span>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="speedBtn" title="Tốc độ đọc">🐢 0.8x</button>
+        <button class="pill-btn" id="pinyinToggleBtn" title="Ẩn/Hiện Pinyin khi kiểm tra">👁️ Ẩn Pinyin</button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-mode="flashcard">🗂️ Thẻ kiểm tra</button>
+      <button class="tab-btn" data-mode="quiz">📝 Trắc nghiệm</button>
+      <button class="tab-btn" data-mode="list">📖 Danh sách</button>
+    </nav>
+
+    <!-- FLASHCARD MODE -->
+    <section id="flashcardView" class="view">
+      <div class="toolbar">
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="fcProgressFill"></div></div>
+          <span class="progress-text" id="fcProgressText">1 / 28</span>
+        </div>
+        <div class="toolbar-btns">
+          <button class="pill-btn" id="filterUnlearnedBtn">🎯 Chỉ từ chưa thuộc</button>
+          <button class="pill-btn" id="shuffleBtn">🔀 Xáo trộn</button>
+        </div>
+      </div>
+
+      <div class="stage" id="swipeStage">
+        <div class="flashcard" id="flashcard">
+          <!-- FRONT: Test first -->
+          <div class="card-face card-front">
+            <div class="card-top">
+              <span class="badge" id="fcBadgeFront">#1</span>
+              <button class="speak-btn" id="fcSpeakFront" type="button">🔊 Nghe phát âm</button>
+            </div>
+            <div class="card-center">
+              <div class="hanzi" id="fcHanziFront">早会</div>
+              <div class="pinyin" id="fcPinyinFront">zǎohuì</div>
+            </div>
+            <div class="card-hint">👆 Chạm vào thẻ để kiểm tra nghĩa</div>
+          </div>
+
+          <!-- BACK: Reveal meaning -->
+          <div class="card-face card-back">
+            <div class="card-top">
+              <span class="badge" id="fcBadgeBack">#1</span>
+              <button class="speak-btn" id="fcSpeakBack" type="button">🔊 Nghe lại</button>
+            </div>
+            <div class="card-center">
+              <div class="hanzi" id="fcHanziBack" style="font-size: clamp(1.8rem, 6vw, 2.5rem);">早会</div>
+              <div class="pinyin" id="fcPinyinBack">zǎohuì</div>
+              <div class="meaning" id="fcMeaning">Họp ca đầu giờ</div>
+              <div class="example-box hidden" id="fcExampleBox">
+                <div class="example-header">
+                  <span>Mẫu câu</span>
+                  <button class="pill-btn" id="fcSpeakExample" type="button" style="padding: 3px 10px; font-size: 0.75rem;">🔊 Nghe câu</button>
+                </div>
+                <div class="example-zh" id="fcExampleZh"></div>
+                <div class="example-py" id="fcExamplePy"></div>
+                <div class="example-vi" id="fcExampleVi"></div>
+              </div>
+            </div>
+            <div class="card-hint">Đánh giá mức độ ghi nhớ bên dưới ↓</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-top: 12px;">
+        <button class="btn btn-unknown" id="markUnknownBtn">🔄 Chưa nhớ</button>
+        <button class="btn btn-known" id="markKnownBtn">✅ Đã thuộc</button>
+      </div>
+
+      <div class="nav-row" style="margin-top: 10px;">
+        <button class="btn" id="prevBtn">← Trước</button>
+        <button class="btn btn-primary" id="flipBtn">👁️ Xem nghĩa</button>
+        <button class="btn" id="nextBtn">Tiếp →</button>
+      </div>
+    </section>
+
+    <!-- QUIZ MODE -->
+    <section id="quizView" class="view hidden">
+      <div class="toolbar">
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="qzProgressFill"></div></div>
+          <span class="progress-text" id="qzProgressText">Câu 1 / 28</span>
+        </div>
+        <button class="pill-btn" id="qzRestartBtn">🔄 Làm lại</button>
+      </div>
+
+      <div class="quiz-card" id="quizContainer">
+        <div class="quiz-question">
+          <span class="badge" id="qzBadge">#1</span>
+          <div class="hanzi" id="qzHanzi">早会</div>
+          <div class="pinyin" id="qzPinyin">zǎohuì</div>
+          <button class="speak-btn" id="qzSpeakBtn" type="button">🔊 Nghe phát âm</button>
+        </div>
+
+        <div class="quiz-options" id="qzOptions"></div>
+
+        <div class="quiz-feedback" id="qzFeedback"></div>
+
+        <button class="btn btn-primary hidden" id="qzNextBtn">Câu tiếp theo →</button>
+      </div>
+
+      <div class="quiz-card hidden" id="quizSummary">
+        <div class="quiz-summary">
+          <div class="score-circle">
+            <strong id="qzFinalScore">0/28</strong>
+            <span style="font-size: 0.78rem;">Điểm số</span>
+          </div>
+          <h2 style="margin: 0; font-size: 1.25rem;">Hoàn thành bài kiểm tra!</h2>
+          <p id="qzSummaryText" style="margin: 0; color: var(--text-muted); font-size: 0.92rem;"></p>
+          <button class="btn btn-primary" id="qzRetryBtn" style="width: 100%; max-width: 280px;">🔄 Kiểm tra lại từ đầu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST MODE -->
+    <section id="listView" class="view hidden">
+      <input type="search" class="search-box" id="searchInput" placeholder="Tìm theo chữ Hán, Pinyin hoặc nghĩa tiếng Việt..." />
+      <div class="vocab-list" id="vocabList" style="margin-top: 12px;"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const VOCAB = [
+      { id: 1, hanzi: "早会", pinyin: "zǎohuì", meaning: "Họp ca đầu giờ", exZh: "大家集合开早会", exPy: "Dàjiā jíhé kāi zǎohuì le!", exVi: "Mọi người tập trung họp đầu giờ!" },
+      { id: 2, hanzi: "点名", pinyin: "diǎnmíng", meaning: "Điểm danh" },
+      { id: 3, hanzi: "出勤", pinyin: "chūqín", meaning: "Đi làm / Chuyên cần" },
+      { id: 4, hanzi: "请假", pinyin: "qǐngjià", meaning: "Xin nghỉ phép", exZh: "今天有两个人请假。", exPy: "Jīntiān yǒu liǎng ge rén qǐngjià.", exVi: "Hôm nay có hai người xin nghỉ." },
+      { id: 5, hanzi: "旷工", pinyin: "kuànggōng", meaning: "Tự ý nghỉ việc (Trốn làm)" },
+      { id: 6, hanzi: "迟到", pinyin: "chídào", meaning: "Đi muộn", exZh: "有人迟到吗？", exPy: "Yǒurén chídào ma?", exVi: "Có người đi muộn không?" },
+      { id: 7, hanzi: "离职", pinyin: "lízhí", meaning: "Nghỉ việc" },
+      { id: 8, hanzi: "加班人数", pinyin: "jiābān rénshù", meaning: "Số người tăng ca" },
+      { id: 9, hanzi: "人力", pinyin: "rénlì", meaning: "Nhân lực" },
+      { id: 10, hanzi: "领班", pinyin: "lǐngbān", meaning: "Leader" },
+      { id: 11, hanzi: "组长", pinyin: "zǔzhǎng", meaning: "Trưởng nhóm / Trưởng ca" },
+      { id: 12, hanzi: "员工", pinyin: "yuángōng", meaning: "Công nhân / OP" },
+      { id: 13, hanzi: "支持/支援", pinyin: "zhīchí/zhīyuán", meaning: "Hỗ trợ / Chi viện" },
+      { id: 14, hanzi: "工位/位置", pinyin: "gōngwèi/wèizhì", meaning: "Vị trí thao tác" },
+      { id: 16, hanzi: "熟练工/老员工", pinyin: "shúliàngōng/Lǎo yuángōng", meaning: "Thợ lành nghề / Nhân viên cũ" },
+      { id: 17, hanzi: "新员工", pinyin: "xīn yuángōng", meaning: "Nhân viên mới" },
+      { id: 18, hanzi: "临时工", pinyin: "línshígōng", meaning: "Công nhân thời vụ" },
+      { id: 19, hanzi: "实习生", pinyin: "shíxíshēng", meaning: "Thực tập sinh" },
+      { id: 20, hanzi: "多能工", pinyin: "duōnénggōng", meaning: "Công nhân đa năng (Multi)" },
+      { id: 21, hanzi: "培训", pinyin: "péixùn", meaning: "Đào tạo / Tập huấn" },
+      { id: 22, hanzi: "白班 / 夜班", pinyin: "báibān/yèbān", meaning: "Ca ngày / Ca đêm" },
+      { id: 23, hanzi: "生产", pinyin: "shēngchǎn", meaning: "Sản xuất" },
+      { id: 24, hanzi: "排程", pinyin: "páichéng", meaning: "Kế hoạch / Lịch trình" },
+      { id: 25, hanzi: "产量", pinyin: "chǎnliàng", meaning: "Sản lượng" },
+      { id: 26, hanzi: "安排", pinyin: "ānpái", meaning: "Sắp xếp" },
+      { id: 27, hanzi: "调换", pinyin: "diàohuàn", meaning: "Điều chuyển / Đổi chỗ" },
+      { id: 28, hanzi: "状态", pinyin: "zhuàngtài", meaning: "Trạng thái / Sức khỏe" },
+      { id: 29, hanzi: "离岗", pinyin: "lígǎng", meaning: "Rời vị trí làm việc" }
+    ];
+
+    // State
+    let knownIds = new Set(JSON.parse(localStorage.getItem('cn_workshop_known') || '[]'));
+    let hidePinyinInTest = false;
+    let speechRate = 0.8;
+    let onlyUnlearned = false;
+
+    let fcDeck = [...VOCAB];
+    let fcIndex = 0;
+
+    let qzDeck = [];
+    let qzIndex = 0;
+    let qzScore = 0;
+    let qzAnswered = false;
+
+    // Elements
+    const statsSubtitle = document.getElementById('statsSubtitle');
+    const speedBtn = document.getElementById('speedBtn');
+    const pinyinToggleBtn = document.getElementById('pinyinToggleBtn');
+    const toastEl = document.getElementById('toast');
+
+    const flashcard = document.getElementById('flashcard');
+    const fcProgressFill = document.getElementById('fcProgressFill');
+    const fcProgressText = document.getElementById('fcProgressText');
+    const filterUnlearnedBtn = document.getElementById('filterUnlearnedBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+
+    // Toast helper
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    // Speech Synthesis (zh-CN)
+    function speakChinese(text, btnEl) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ phát âm tự động.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const cleanText = text.replace(/\s*\/\s*/g, '，');
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'zh-CN';
+      utter.rate = speechRate;
+
+      const voices = window.speechSynthesis.getVoices();
+      const zhVoice = voices.find(v => v.lang.toLowerCase().startsWith('zh-cn'))
+                   || voices.find(v => v.lang.toLowerCase().startsWith('zh'));
+      if (zhVoice) utter.voice = zhVoice;
+
+      if (btnEl) {
+        btnEl.classList.add('speaking');
+        utter.onend = () => btnEl.classList.remove('speaking');
+        utter.onerror = () => {
+          btnEl.classList.remove('speaking');
+          showToast('Không thể phát âm. Hãy kiểm tra gói giọng tiếng Trung trên thiết bị.');
+        };
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function saveKnown() {
+      localStorage.setItem('cn_workshop_known', JSON.stringify([...knownIds]));
+      statsSubtitle.textContent = `${VOCAB.length} từ vựng • Đã thuộc ${knownIds.size}/${VOCAB.length}`;
+    }
+
+    // Speed & Pinyin Toggles
+    speedBtn.addEventListener('click', () => {
+      speechRate = speechRate === 0.8 ? 1.0 : 0.8;
+      speedBtn.textContent = speechRate === 0.8 ? '🐢 0.8x' : '🐇 1.0x';
+      showToast(`Tốc độ đọc: ${speechRate}x`);
+    });
+
+    pinyinToggleBtn.addEventListener('click', () => {
+      hidePinyinInTest = !hidePinyinInTest;
+      pinyinToggleBtn.classList.toggle('active', hidePinyinInTest);
+      pinyinToggleBtn.textContent = hidePinyinInTest ? '🙈 Đang ẩn Pinyin' : '👁️ Ẩn Pinyin';
+      renderFlashcard();
+      if (!qzAnswered && qzDeck[qzIndex]) {
+        document.getElementById('qzPinyin').classList.toggle('hidden-pinyin', hidePinyinInTest);
+      }
+    });
+
+    // Mode Switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.dataset.mode;
+        document.getElementById('flashcardView').classList.toggle('hidden', mode !== 'flashcard');
+        document.getElementById('quizView').classList.toggle('hidden', mode !== 'quiz');
+        document.getElementById('listView').classList.toggle('hidden', mode !== 'list');
+
+        if (mode === 'quiz' && qzDeck.length === 0) initQuiz();
+        if (mode === 'list') renderList();
+      });
+    });
+
+    // ================= FLASHCARD LOGIC =================
+    function rebuildDeck(keepShuffle = false) {
+      let base = onlyUnlearned ? VOCAB.filter(v => !knownIds.has(v.id)) : [...VOCAB];
+      if (base.length === 0) {
+        onlyUnlearned = false;
+        filterUnlearnedBtn.classList.remove('active');
+        base = [...VOCAB];
+        showToast('Bạn đã thuộc hết tất cả 28 từ! Đang hiển thị lại toàn bộ.');
+      }
+      if (keepShuffle) {
+        for (let i = base.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [base[i], base[j]] = [base[j], base[i]];
+        }
+      }
+      fcDeck = base;
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (!fcDeck.length) return;
+      const item = fcDeck[fcIndex];
+      flashcard.classList.remove('flipped');
+      const isKnown = knownIds.has(item.id);
+
+      const badgeText = `#${item.id}` + (isKnown ? ' • Đã thuộc' : '');
+      const bFront = document.getElementById('fcBadgeFront');
+      const bBack = document.getElementById('fcBadgeBack');
+      bFront.textContent = badgeText;
+      bBack.textContent = badgeText;
+      bFront.className = 'badge' + (isKnown ? ' known' : '');
+      bBack.className = 'badge' + (isKnown ? ' known' : '');
+
+      document.getElementById('fcHanziFront').textContent = item.hanzi;
+      const pyFront = document.getElementById('fcPinyinFront');
+      pyFront.textContent = item.pinyin;
+      pyFront.classList.toggle('hidden-pinyin', hidePinyinInTest);
+
+      document.getElementById('fcHanziBack').textContent = item.hanzi;
+      document.getElementById('fcPinyinBack').textContent = item.pinyin;
+      document.getElementById('fcMeaning').textContent = item.meaning;
+
+      const exBox = document.getElementById('fcExampleBox');
+      if (item.exZh) {
+        exBox.classList.remove('hidden');
+        document.getElementById('fcExampleZh').textContent = item.exZh;
+        document.getElementById('fcExamplePy').textContent = item.exPy || '';
+        document.getElementById('fcExampleVi').textContent = item.exVi || '';
+      } else {
+        exBox.classList.add('hidden');
+      }
+
+      fcProgressText.textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+      fcProgressFill.style.width = `${((fcIndex + 1) / fcDeck.length) * 100}%`;
+      document.getElementById('flipBtn').textContent = '👁️ Xem nghĩa';
+    }
+
+    function toggleFlip() {
+      const flipped = flashcard.classList.toggle('flipped');
+      document.getElementById('flipBtn').textContent = flipped ? '↩️ Quay mặt trước' : '👁️ Xem nghĩa';
+    }
+
+    flashcard.addEventListener('click', toggleFlip);
+    document.getElementById('flipBtn').addEventListener('click', toggleFlip);
+
+    ['fcSpeakFront', 'fcSpeakBack'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakChinese(fcDeck[fcIndex].hanzi, e.currentTarget);
+      });
+    });
+
+    document.getElementById('fcSpeakExample').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = fcDeck[fcIndex];
+      if (item.exZh) speakChinese(item.exZh, e.currentTarget);
+    });
+
+    function nextCard() {
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', nextCard);
+    document.getElementById('prevBtn').addEventListener('click', prevCard);
+
+    document.getElementById('markKnownBtn').addEventListener('click', () => {
+      const item = fcDeck[fcIndex];
+      knownIds.add(item.id);
+      saveKnown();
+      showToast(`Đã đánh dấu thuộc: ${item.hanzi}`);
+      if (onlyUnlearned) {
+        fcDeck.splice(fcIndex, 1);
+        if (fcDeck.length === 0) {
+          rebuildDeck(false);
+          return;
+        }
+        if (fcIndex >= fcDeck.length) fcIndex = 0;
+        renderFlashcard();
+      } else {
+        nextCard();
+      }
+    });
+
+    document.getElementById('markUnknownBtn').addEventListener('click', () => {
+      const item = fcDeck[fcIndex];
+      knownIds.delete(item.id);
+      saveKnown();
+      showToast(`Sẽ ôn lại: ${item.hanzi}`);
+      nextCard();
+    });
+
+    filterUnlearnedBtn.addEventListener('click', () => {
+      onlyUnlearned = !onlyUnlearned;
+      filterUnlearnedBtn.classList.toggle('active', onlyUnlearned);
+      rebuildDeck(false);
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      rebuildDeck(true);
+      showToast('Đã xáo trộn thứ tự thẻ!');
+    });
+
+    // Touch swipe on mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stage = document.getElementById('swipeStage');
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // ================= QUIZ LOGIC =================
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initQuiz() {
+      qzDeck = shuffleArr(VOCAB);
+      qzIndex = 0;
+      qzScore = 0;
+      document.getElementById('quizContainer').classList.remove('hidden');
+      document.getElementById('quizSummary').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      qzAnswered = false;
+      const item = qzDeck[qzIndex];
+      document.getElementById('qzBadge').textContent = `STT #${item.id}`;
+      document.getElementById('qzHanzi').textContent = item.hanzi;
+      const pyEl = document.getElementById('qzPinyin');
+      pyEl.textContent = item.pinyin;
+      pyEl.classList.toggle('hidden-pinyin', hidePinyinInTest);
+
+      document.getElementById('qzProgressText').textContent = `Câu ${qzIndex + 1} / ${qzDeck.length}`;
+      document.getElementById('qzProgressFill').style.width = `${((qzIndex + 1) / qzDeck.length) * 100}%`;
+
+      const distractors = shuffleArr(VOCAB.filter(v => v.id !== item.id)).slice(0, 3);
+      const options = shuffleArr([item, ...distractors]);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const optsEl = document.getElementById('qzOptions');
+      optsEl.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-key">${letters[idx]}</span><span>${opt.meaning}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(btn, opt, item));
+        optsEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById('qzFeedback');
+      fb.className = 'quiz-feedback';
+      fb.innerHTML = '';
+      document.getElementById('qzNextBtn').classList.add('hidden');
+    }
+
+    function handleQuizAnswer(clickedBtn, chosen, correct) {
+      if (qzAnswered) return;
+      qzAnswered = true;
+      document.getElementById('qzPinyin').classList.remove('hidden-pinyin');
+
+      const allBtns = document.querySelectorAll('#qzOptions .option-btn');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent.includes(correct.meaning)) {
+          b.classList.add('correct');
+        }
+      });
+
+      const fb = document.getElementById('qzFeedback');
+      const isRight = chosen.id === correct.id;
+      if (isRight) {
+        qzScore++;
+        fb.className = 'quiz-feedback show ok';
+        fb.innerHTML = `<strong>✅ Chính xác!</strong> ${correct.hanzi} (${correct.pinyin}) — ${correct.meaning}`;
+      } else {
+        clickedBtn.classList.add('wrong');
+        fb.className = 'quiz-feedback show err';
+        fb.innerHTML = `<strong>❌ Chưa đúng!</strong> Đáp án đúng là: <b>${correct.meaning}</b> (${correct.pinyin})`;
+      }
+
+      if (correct.exZh) {
+        fb.innerHTML += `<div style="margin-top:4px; font-size:0.84rem; color: var(--text);">Mẫu câu: <b>${correct.exZh}</b> — ${correct.exVi}</div>`;
+      }
+
+      const nextBtn = document.getElementById('qzNextBtn');
+      nextBtn.textContent = qzIndex === qzDeck.length - 1 ? 'Xem kết quả →' : 'Câu tiếp theo →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    document.getElementById('qzSpeakBtn').addEventListener('click', (e) => {
+      speakChinese(qzDeck[qzIndex].hanzi, e.currentTarget);
+    });
+
+    document.getElementById('qzNextBtn').addEventListener('click', () => {
+      if (qzIndex < qzDeck.length - 1) {
+        qzIndex++;
+        renderQuizQuestion();
+      } else {
+        document.getElementById('quizContainer').classList.add('hidden');
+        document.getElementById('quizSummary').classList.remove('hidden');
+        document.getElementById('qzFinalScore').textContent = `${qzScore}/${qzDeck.length}`;
+        const pct = Math.round((qzScore / qzDeck.length) * 100);
+        document.getElementById('qzSummaryText').textContent =
+          pct >= 80 ? `Tuyệt vời! Bạn đạt ${pct}% độ chính xác.` : `Bạn đạt ${pct}%. Hãy ôn thêm ở chế độ Thẻ kiểm tra nhé!`;
+      }
+    });
+
+    document.getElementById('qzRestartBtn').addEventListener('click', initQuiz);
+    document.getElementById('qzRetryBtn').addEventListener('click', initQuiz);
+
+    // ================= LIST LOGIC =================
+    const searchInput = document.getElementById('searchInput');
+    function renderList() {
+      const q = searchInput.value.trim().toLowerCase();
+      const listEl = document.getElementById('vocabList');
+      listEl.innerHTML = '';
+
+      const filtered = VOCAB.filter(v =>
+        v.hanzi.toLowerCase().includes(q) ||
+        v.pinyin.toLowerCase().includes(q) ||
+        v.meaning.toLowerCase().includes(q)
+      );
+
+      filtered.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'vocab-item';
+        div.innerHTML = `
+          <div class="vocab-info">
+            <div class="vocab-top">
+              <span class="badge">#${item.id}</span>
+              <span class="vocab-zh">${item.hanzi}</span>
+              <span class="vocab-py">${item.pinyin}</span>
+            </div>
+            <div class="vocab-vi">${item.meaning}</div>
+            ${item.exZh ? `<div class="vocab-ex">💬 ${item.exZh} — ${item.exVi}</div>` : ''}
+          </div>
+          <button class="speak-btn" type="button" aria-label="Phát âm ${item.hanzi}">🔊</button>
+        `;
+        div.querySelector('.speak-btn').addEventListener('click', (e) => {
+          speakChinese(item.hanzi, e.currentTarget);
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    searchInput.addEventListener('input', renderList);
+
+    // Init
+    saveKnown();
+    renderFlashcard();
+  </script>
+</body>
+</html>
