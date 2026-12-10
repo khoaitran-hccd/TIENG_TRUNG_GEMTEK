@@ -35,13 +35,13 @@ window.LessonRenderer = (function () {
             items: b.items.slice(p * sentPerSlide, (p + 1) * sentPerSlide)
           });
         }
-      } else if (b.type === "dialogue" && b.lines.length > 4) {
-        const pages = Math.ceil(b.lines.length / 4);
+      } else if (b.type === "dialogue" && b.lines.length > 3) {
+        const pages = Math.ceil(b.lines.length / 3);
         for (let p = 0; p < pages; p++) {
           slides.push({
             ...b,
             title: `${b.title} (${p + 1}/${pages})`,
-            lines: b.lines.slice(p * 4, (p + 1) * 4)
+            lines: b.lines.slice(p * 3, (p + 1) * 3)
           });
         }
       } else if (b.type === "radicals" && b.items.length > radPerSlide) {
