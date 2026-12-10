@@ -137,7 +137,20 @@
     }
   }
 
+  let currentKeyHandler = null;
+  window.setPageKeyHandler = function (fn) {
+    currentKeyHandler = fn;
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (currentKeyHandler) currentKeyHandler(e);
+  });
+
   function renderStage() {
+    window.setPageKeyHandler(null);
+    if (window.PracticeEngine && window.PracticeEngine.cleanup) {
+      window.PracticeEngine.cleanup();
+    }
     const session = activeTopic.sessions[activeSessionIdx];
     topicView.innerHTML = "";
 

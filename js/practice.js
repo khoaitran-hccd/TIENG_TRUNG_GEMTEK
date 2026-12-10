@@ -1,6 +1,21 @@
 window.PracticeEngine = (function () {
   let knownSet = new Set(JSON.parse(localStorage.getItem("cn_studio_known_words") || "[]"));
   let hidePinyin = false;
+  let activeRec = null;
+  let focusTimer = null;
+  let focusRunning = false;
+
+  function cleanup() {
+    focusRunning = false;
+    if (focusTimer) {
+      clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+    if (activeRec) {
+      try { activeRec.abort(); } catch (_) {}
+      activeRec = null;
+    }
+  }
 
   function saveKnown() {
     localStorage.setItem("cn_studio_known_words", JSON.stringify([...knownSet]));
@@ -17,6 +32,7 @@ window.PracticeEngine = (function () {
 
   // ================= FLASHCARD MODE =================
   function renderFlashcardMode(container, topic, currentSession, onGoQuiz) {
+    cleanup();
     let scope = "session";
     let onlyUnknown = false;
     let deck = [];
@@ -67,8 +83,8 @@ window.PracticeEngine = (function () {
         </div>
 
         <div class="fc-stage" id="fcStage">
-          <button type="button" class="fc-edge-btn fc-edge-left" id="fcPrev" title="Thẻ trước">‹</button>
-          <button type="button" class="fc-edge-btn fc-edge-right" id="fcNext" title="Thẻ tiếp">›</button>
+          <button type="button" class="fc-edge-btn fc-edge-left" id="fcPrev" title="Thẻ trước (←)">‹</button>
+          <button type="button" class="fc-edge-btn fc-edge-right" id="fcNext" title="Thẻ tiếp (→)">›</button>
 
           <div class="flashcard" id="fcCard">
             <!-- FRONT -->
@@ -80,7 +96,7 @@ window.PracticeEngine = (function () {
               <div style="margin:auto 0; display:flex; flex-direction:column; align-items:center; gap:14px;">
                 <div class="card-hanzi-lg hanzi-font" id="fcZhFront"></div>
                 <div class="card-pinyin-pill" id="fcPyFront"></div>
-                <div style="font-size:0.84rem; color:var(--text-muted);">Chạm giữa thẻ để xem nghĩa</div>
+                <div style="font-size:0.82rem; color:var(--text-muted);">Space/Enter: Lật • ← →: Chuyển thẻ</div>
               </div>
               <div class="fc-embedded-actions">
                 <button type="button" class="btn btn-danger fc-act-unknown">🔄 Chưa nhớ</button>
@@ -141,6 +157,25 @@ window.PracticeEngine = (function () {
       }
     }
 
+    function nextCard() {
+      idx = (idx + 1) % deck.length;
+      updateCard();
+    }
+    function prevCard() {
+      idx = (idx - 1 + deck.length) % deck.length;
+      updateCard();
+    }
+    function markKnown() {
+      knownSet.add(deck[idx].zh);
+      saveKnown();
+      nextCard();
+    }
+    function markUnknown() {
+      knownSet.delete(deck[idx].zh);
+      saveKnown();
+      nextCard();
+    }
+
     card.addEventListener("click", () => card.classList.toggle("flipped"));
 
     ["#fcSpeakFront", "#fcSpeakBack"].forEach((sel) => {
@@ -152,32 +187,24 @@ window.PracticeEngine = (function () {
 
     container.querySelector("#fcNext").addEventListener("click", (e) => {
       e.stopPropagation();
-      idx = (idx + 1) % deck.length;
-      updateCard();
+      nextCard();
     });
     container.querySelector("#fcPrev").addEventListener("click", (e) => {
       e.stopPropagation();
-      idx = (idx - 1 + deck.length) % deck.length;
-      updateCard();
+      prevCard();
     });
 
     container.querySelectorAll(".fc-act-known").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        knownSet.add(deck[idx].zh);
-        saveKnown();
-        idx = (idx + 1) % deck.length;
-        updateCard();
+        markKnown();
       });
     });
 
     container.querySelectorAll(".fc-act-unknown").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        knownSet.delete(deck[idx].zh);
-        saveKnown();
-        idx = (idx + 1) % deck.length;
-        updateCard();
+        markUnknown();
       });
     });
 
@@ -215,6 +242,28 @@ window.PracticeEngine = (function () {
       if (onGoQuiz) onGoQuiz();
     });
 
+    // Keyboard shortcuts for Flashcard
+    if (window.setPageKeyHandler) {
+      window.setPageKeyHandler((e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          nextCard();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          prevCard();
+        } else if (e.key === " " || e.key === "Enter" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          card.classList.toggle("flipped");
+        } else if (e.key === "1") {
+          markUnknown();
+        } else if (e.key === "2") {
+          markKnown();
+        } else if (e.key.toLowerCase() === "s") {
+          window.AppSpeech.speak(deck[idx].zh);
+        }
+      });
+    }
+
     let sx = 0, sy = 0;
     const stage = container.querySelector("#fcStage");
     stage.addEventListener("touchstart", (e) => {
@@ -225,8 +274,8 @@ window.PracticeEngine = (function () {
       const dx = e.changedTouches[0].screenX - sx;
       const dy = e.changedTouches[0].screenY - sy;
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        idx = dx < 0 ? (idx + 1) % deck.length : (idx - 1 + deck.length) % deck.length;
-        updateCard();
+        if (dx < 0) nextCard();
+        else prevCard();
       }
     }, { passive: true });
 
@@ -235,9 +284,11 @@ window.PracticeEngine = (function () {
 
   // ================= QUIZ, LISTENING & SPEAKING MODE =================
   function renderQuizMode(container, topic, currentSession, onNextSession) {
+    cleanup();
     let scope = "session";
     let quizType = "meaning"; // 'meaning' | 'listen' | 'speak'
-    let speakKind = "vocab";  // 'vocab' | 'sentence'
+    let speakKind = "vocab";  // 'phonetic' | 'vocab' | 'sentence'
+    let focusMode = false;    // Chế độ tập trung mic liên tục
     let questions = [];
     let qIdx = 0;
     let score = 0;
@@ -252,7 +303,8 @@ window.PracticeEngine = (function () {
           ? window.LessonRenderer.extractPhoneticsFromSession
           : window.LessonRenderer.extractVocabFromSession;
 
-      if (scope === "session") {
+      // For Phát âm, always pull from all sessions if current session has none
+      if (scope === "session" && kind !== "phonetic") {
         raw = extractor(currentSession);
       } else {
         const seen = new Set();
@@ -269,13 +321,15 @@ window.PracticeEngine = (function () {
     }
 
     function startQuiz() {
+      cleanup();
       const pool = getPool(quizType === "speak" ? speakKind : "vocab");
       if (!pool.length) {
         speakKind = "vocab";
         window.AppSpeech.showToast("Buổi này chưa có dữ liệu mục này, chuyển sang Từ vựng.");
         questions = shuffle(getPool("vocab")).slice(0, 12);
       } else {
-        questions = shuffle(pool).slice(0, Math.min(12, pool.length));
+        const limit = quizType === "speak" && speakKind === "phonetic" ? Math.min(20, pool.length) : Math.min(12, pool.length);
+        questions = shuffle(pool).slice(0, limit);
       }
       qIdx = 0;
       score = 0;
@@ -285,17 +339,19 @@ window.PracticeEngine = (function () {
     function renderSpeakingQuestion(box, item, total) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       const tips = window.AppSpeech.getArticulationTips(item.py);
-      const isFileProtocol = window.location.protocol === "file:";
 
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <span class="pill-btn" style="cursor:default;">Câu ${qIdx + 1} / ${total}</span>
-            <button type="button" class="pill-btn ${speakKind === "phonetic" ? "active" : ""}" id="spPhonetic">Phát âm</button>
+            <button type="button" class="pill-btn ${speakKind === "phonetic" ? "active" : ""}" id="spPhonetic">Phát âm (Ngẫu nhiên)</button>
             <button type="button" class="pill-btn ${speakKind === "vocab" ? "active" : ""}" id="spVocab">Từ vựng</button>
             <button type="button" class="pill-btn ${speakKind === "sentence" ? "active" : ""}" id="spSentence">Mẫu câu</button>
           </div>
-          <span style="font-size:0.95rem; font-weight:700; color:var(--primary);">Tổng điểm: ${score}</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="pill-btn ${focusMode ? "active" : ""}" id="spFocusToggle" title="Bật mic liên tục, tự chuyển câu">🎯 Tập trung ${focusMode ? "(Bật)" : ""}</button>
+            <span style="font-size:0.95rem; font-weight:700; color:var(--primary);">Điểm: ${score}</span>
+          </div>
         </div>
 
         <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; margin:auto 0;">
@@ -305,7 +361,7 @@ window.PracticeEngine = (function () {
 
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:6px;">
             <button type="button" class="btn" id="spListen">🔊 Nghe mẫu</button>
-            <button type="button" class="mic-btn" id="spMic">🎤 Bấm để nói</button>
+            <button type="button" class="mic-btn" id="spMic">${focusRunning ? "⏹️ Dừng tập trung" : focusMode ? "🎯 Bắt đầu mic liên tục" : "🎤 Bấm để nói"}</button>
             <button type="button" class="btn" id="spGuideToggle">💡 Cách đặt lưỡi</button>
           </div>
 
@@ -323,8 +379,6 @@ window.PracticeEngine = (function () {
             <strong style="display:block; margin-bottom:4px;">💡 Hướng dẫn đặt lưỡi & phát âm chuẩn:</strong>
             ${tips.map((t) => `<div style="margin-top:2px;">${t}</div>`).join("")}
           </div>
-
-          ${isFileProtocol ? `<div style="font-size:0.76rem; color:var(--text-muted);">ℹ️ Mở qua <code>file://</code> trình duyệt sẽ hỏi quyền Micro mỗi lần bấm. Chạy qua <code>localhost</code> sẽ nhớ quyền 1 lần.</div>` : ""}
         </div>
 
         <div class="bottom-bar">
@@ -358,16 +412,22 @@ window.PracticeEngine = (function () {
 
       const micBtn = box.querySelector("#spMic");
       const recStatus = box.querySelector("#spRecStatus");
-      let activeRec = null;
 
-      micBtn.addEventListener("click", () => {
+      box.querySelector("#spFocusToggle").addEventListener("click", () => {
+        focusMode = !focusMode;
+        if (!focusMode) cleanup();
+        renderQuestion();
+      });
+
+      function startListening() {
         if (!SpeechRec) {
           window.AppSpeech.showToast("Trình duyệt này chưa hỗ trợ ghi âm (hãy dùng Chrome hoặc Edge).");
+          focusRunning = false;
           return;
         }
         if (activeRec) {
-          try { activeRec.stop(); } catch (_) {}
-          return;
+          try { activeRec.abort(); } catch (_) {}
+          activeRec = null;
         }
 
         const rec = new SpeechRec();
@@ -377,19 +437,18 @@ window.PracticeEngine = (function () {
         rec.maxAlternatives = 3;
 
         micBtn.classList.add("recording");
-        micBtn.textContent = "⏳ Đang mở mic...";
+        micBtn.textContent = focusMode ? "⏹️ Dừng (Đang mở mic...)" : "⏳ Đang mở mic...";
         recStatus.classList.remove("hidden");
         recStatus.innerHTML = "<span>⏳ Đang kết nối Micro...</span>";
 
         rec.onstart = () => {
-          micBtn.textContent = "🔴 Đang thu âm (Bấm để dừng)";
+          micBtn.textContent = focusMode ? "⏹️ Đang thu (Bấm để dừng)" : "🔴 Đang thu âm (Bấm để dừng)";
           recStatus.innerHTML = "<span>🔴 Đang thu âm... Mời bạn đọc to rõ!</span>";
         };
 
         rec.onresult = (event) => {
           activeRec = null;
           micBtn.classList.remove("recording");
-          micBtn.textContent = "🎤 Nói lại";
           recStatus.classList.add("hidden");
 
           let bestEval = null;
@@ -399,7 +458,8 @@ window.PracticeEngine = (function () {
             if (!bestEval || res.score > bestEval.score) bestEval = res;
           }
 
-          if (!answered && bestEval.score >= 70) {
+          const isPass = bestEval.score >= 70;
+          if (!answered && isPass) {
             score++;
           }
           answered = true;
@@ -407,50 +467,129 @@ window.PracticeEngine = (function () {
           const resArea = box.querySelector("#spResultArea");
           resArea.classList.remove("hidden");
           const badge = box.querySelector("#spScoreBadge");
-          badge.style.color = bestEval.score >= 70 ? "var(--success)" : "var(--danger)";
-          badge.textContent = `Điểm phát âm: ${bestEval.score}/100 ${bestEval.score >= 80 ? "🎉 Chuẩn!" : bestEval.score >= 50 ? "👍 Khá, luyện thêm!" : "🔄 Thử lại nhé!"}`;
+          badge.style.color = isPass ? "var(--success)" : "var(--danger)";
+          badge.textContent = isPass
+            ? `✅ Đọc chuẩn! (${bestEval.score}/100)`
+            : `⚠️ Đọc sai / chưa rõ! (${bestEval.score}/100)`;
 
           box.querySelector("#spCharEval").innerHTML = bestEval.charResults
             .map((c) => `<span class="char-chip hanzi-font ${c.ok ? "ok" : "err"}">${c.char} ${c.ok ? "✓" : "✗"}</span>`)
             .join("");
 
           box.querySelector("#spHeard").textContent = `Máy nghe được: "${bestEval.spoken}"`;
+
+          if (focusMode && focusRunning) {
+            // Đúng -> chuyển nhanh (900ms); Sai -> cảnh báo rõ rồi chuyển (1800ms)
+            const delay = isPass ? 900 : 1800;
+            micBtn.textContent = isPass ? "✅ Đang chuyển từ..." : "⚠️ Sai — Chuẩn bị qua từ tiếp...";
+            focusTimer = setTimeout(() => {
+              if (!focusRunning) return;
+              qIdx++;
+              renderQuestion();
+            }, delay);
+          } else {
+            micBtn.textContent = "🎤 Nói lại";
+          }
         };
 
         rec.onerror = (err) => {
           activeRec = null;
           micBtn.classList.remove("recording");
-          micBtn.textContent = "🎤 Bấm để nói";
           recStatus.classList.add("hidden");
-          window.AppSpeech.showToast(
-            err.error === "not-allowed"
-              ? "Vui lòng cấp quyền Micro cho trình duyệt để chấm điểm nói."
-              : "Chưa nghe rõ giọng nói, bạn thử nói lại to rõ hơn nhé!"
-          );
+          if (err.error === "aborted") return;
+
+          if (err.error === "not-allowed") {
+            focusRunning = false;
+            micBtn.textContent = focusMode ? "🎯 Bắt đầu mic liên tục" : "🎤 Bấm để nói";
+            window.AppSpeech.showToast("Vui lòng cấp quyền Micro cho trình duyệt.");
+            return;
+          }
+
+          if (focusMode && focusRunning) {
+            recStatus.classList.remove("hidden");
+            recStatus.innerHTML = "<span>⚠️ Chưa nghe rõ, đang tự nghe lại...</span>";
+            focusTimer = setTimeout(() => {
+              if (focusRunning) startListening();
+            }, 900);
+          } else {
+            micBtn.textContent = "🎤 Bấm để nói";
+            window.AppSpeech.showToast("Chưa nghe rõ giọng nói, bạn thử nói lại nhé!");
+          }
         };
 
         rec.onend = () => {
           activeRec = null;
           micBtn.classList.remove("recording");
-          recStatus.classList.add("hidden");
-          if (micBtn.textContent.includes("Đang")) {
-            micBtn.textContent = "🎤 Bấm để nói";
-          }
         };
 
-        rec.start();
+        try {
+          rec.start();
+        } catch (_) {
+          focusRunning = false;
+        }
+      }
+
+      micBtn.addEventListener("click", () => {
+        if (focusMode) {
+          if (focusRunning) {
+            cleanup();
+            micBtn.classList.remove("recording");
+            recStatus.classList.add("hidden");
+            micBtn.textContent = "🎯 Bắt đầu mic liên tục";
+          } else {
+            focusRunning = true;
+            startListening();
+          }
+        } else {
+          if (activeRec) {
+            try { activeRec.stop(); } catch (_) {}
+          } else {
+            startListening();
+          }
+        }
       });
 
-      box.querySelector("#spPrev").addEventListener("click", () => {
+      // Auto-open mic on next item when Focus Mode is running!
+      if (focusMode && focusRunning) {
+        focusTimer = setTimeout(() => {
+          if (focusRunning) startListening();
+        }, 350);
+      }
+
+      function goPrev() {
         if (qIdx > 0) {
+          if (focusTimer) clearTimeout(focusTimer);
+          if (activeRec) try { activeRec.abort(); } catch (_) {}
           qIdx--;
           renderQuestion();
         }
-      });
-      box.querySelector("#spNext").addEventListener("click", () => {
+      }
+      function goNext() {
+        if (focusTimer) clearTimeout(focusTimer);
+        if (activeRec) try { activeRec.abort(); } catch (_) {}
         qIdx++;
         renderQuestion();
-      });
+      }
+
+      box.querySelector("#spPrev").addEventListener("click", goPrev);
+      box.querySelector("#spNext").addEventListener("click", goNext);
+
+      if (window.setPageKeyHandler) {
+        window.setPageKeyHandler((e) => {
+          if (e.key === "ArrowRight" || e.key === "Enter") {
+            e.preventDefault();
+            goNext();
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            goPrev();
+          } else if (e.key === " ") {
+            e.preventDefault();
+            micBtn.click();
+          } else if (e.key.toLowerCase() === "s") {
+            window.AppSpeech.speak(item.zh);
+          }
+        });
+      }
     }
 
     function renderQuestion() {
@@ -459,6 +598,7 @@ window.PracticeEngine = (function () {
       const box = container.querySelector("#qzBody");
 
       if (qIdx >= total) {
+        cleanup();
         const pct = Math.round((score / total) * 100);
         const hasNext = topic.sessions.findIndex((s) => s.id === currentSession.id) < topic.sessions.length - 1;
         box.innerHTML = `
@@ -499,11 +639,12 @@ window.PracticeEngine = (function () {
           <span style="font-size:0.95rem; font-weight:700; color:var(--primary);">Điểm: ${score}</span>
         </div>
 
-        <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; margin:auto 0;">
+        <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; margin:auto 0;">
           ${
             quizType === "listen"
               ? `<button type="button" class="mic-btn" id="qzSpeak">🔊 Nghe và chọn từ đúng</button>`
               : `<div class="card-hanzi-lg hanzi-font">${item.zh}</div>
+                 <div class="card-pinyin-pill ${hidePinyin ? "blurred" : ""}" id="qzPinyin">${item.py}</div>
                  <button type="button" class="pill-btn" id="qzSpeak" style="background:var(--primary-soft); color:var(--primary); font-size:0.95rem; padding:8px 18px;">🔊 Nghe</button>`
           }
         </div>
@@ -521,7 +662,7 @@ window.PracticeEngine = (function () {
         </div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px;">
-          <div id="qzFb" style="font-size:0.95rem; font-weight:600;"></div>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Phím 1–4 chọn đáp án • Enter / → để tiếp</span>
           <button type="button" class="btn btn-primary hidden" id="qzNext">Tiếp →</button>
         </div>
       `;
@@ -534,33 +675,56 @@ window.PracticeEngine = (function () {
         setTimeout(() => window.AppSpeech.speak(item.zh), 220);
       }
 
-      box.querySelectorAll(".quiz-opt").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (answered) return;
-          answered = true;
-          const isOk = btn.getAttribute("data-zh") === item.zh;
-          if (isOk) score++;
+      const optBtns = Array.from(box.querySelectorAll(".quiz-opt"));
+      const nextBtn = box.querySelector("#qzNext");
 
-          box.querySelectorAll(".quiz-opt").forEach((b) => {
-            b.disabled = true;
-            if (b.getAttribute("data-zh") === item.zh) b.classList.add("correct");
-          });
-          if (!isOk) btn.classList.add("wrong");
+      function selectOption(btn) {
+        if (answered || !btn) return;
+        answered = true;
+        const pyEl = box.querySelector("#qzPinyin");
+        if (pyEl) pyEl.classList.remove("blurred");
 
-          const fb = box.querySelector("#qzFb");
-          fb.style.color = isOk ? "var(--success)" : "var(--danger)";
-          fb.innerHTML = `${isOk ? "✅ Đúng!" : "❌ Sai!"} <span class="hanzi-font">${item.zh}</span> (${item.py})`;
+        const isOk = btn.getAttribute("data-zh") === item.zh;
+        if (isOk) score++;
 
-          const nextBtn = box.querySelector("#qzNext");
-          nextBtn.textContent = qIdx === total - 1 ? "Kết quả →" : "Tiếp →";
-          nextBtn.classList.remove("hidden");
+        optBtns.forEach((b) => {
+          b.disabled = true;
+          if (b.getAttribute("data-zh") === item.zh) b.classList.add("correct");
         });
+        if (!isOk) btn.classList.add("wrong");
+
+        nextBtn.textContent = qIdx === total - 1 ? "Kết quả →" : "Tiếp →";
+        nextBtn.classList.remove("hidden");
+      }
+
+      optBtns.forEach((btn) => {
+        btn.addEventListener("click", () => selectOption(btn));
       });
 
-      box.querySelector("#qzNext").addEventListener("click", () => {
+      function goNextQuestion() {
+        if (!answered) return;
         qIdx++;
         renderQuestion();
-      });
+      }
+
+      nextBtn.addEventListener("click", goNextQuestion);
+
+      if (window.setPageKeyHandler) {
+        window.setPageKeyHandler((e) => {
+          if (e.key === "Enter" || e.key === "ArrowRight" || e.key === " ") {
+            if (answered) {
+              e.preventDefault();
+              goNextQuestion();
+            }
+          } else if (["1", "2", "3", "4"].includes(e.key)) {
+            selectOption(optBtns[Number(e.key) - 1]);
+          } else if (["a", "b", "c", "d"].includes(e.key.toLowerCase())) {
+            selectOption(optBtns["abcd".indexOf(e.key.toLowerCase())]);
+          } else if (e.key.toLowerCase() === "s" || e.key.toLowerCase() === "r") {
+            window.AppSpeech.speak(item.zh);
+          }
+        });
+      }
     }
 
     container.innerHTML = `
@@ -571,6 +735,7 @@ window.PracticeEngine = (function () {
             <button type="button" class="pill-btn" id="qzScopeAll">Toàn chủ đề</button>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn ${hidePinyin ? "active" : ""}" id="qzTogglePinyin">${hidePinyin ? "🙈 Pinyin" : "👁️ Pinyin"}</button>
             <button type="button" class="pill-btn active" id="qzTypeMeaning">📖 Nhìn chữ</button>
             <button type="button" class="pill-btn" id="qzTypeListen">🎧 Nghe</button>
             <button type="button" class="pill-btn" id="qzTypeSpeak">🎤 Luyện nói</button>
@@ -579,6 +744,15 @@ window.PracticeEngine = (function () {
         <div class="quiz-card" id="qzBody"></div>
       </div>
     `;
+
+    const pinyinBtn = container.querySelector("#qzTogglePinyin");
+    pinyinBtn.addEventListener("click", () => {
+      hidePinyin = !hidePinyin;
+      pinyinBtn.classList.toggle("active", hidePinyin);
+      pinyinBtn.textContent = hidePinyin ? "🙈 Pinyin" : "👁️ Pinyin";
+      const pyEl = container.querySelector("#qzPinyin");
+      if (pyEl && !answered) pyEl.classList.toggle("blurred", hidePinyin);
+    });
 
     container.querySelector("#qzScopeSession").addEventListener("click", (e) => {
       scope = "session";
@@ -599,6 +773,7 @@ window.PracticeEngine = (function () {
         container.querySelector(sel).classList.remove("active");
       });
       activeBtn.classList.add("active");
+      pinyinBtn.classList.toggle("hidden", type !== "meaning");
       startQuiz();
     }
 
@@ -609,5 +784,5 @@ window.PracticeEngine = (function () {
     startQuiz();
   }
 
-  return { renderFlashcardMode, renderQuizMode };
+  return { renderFlashcardMode, renderQuizMode, cleanup };
 })();

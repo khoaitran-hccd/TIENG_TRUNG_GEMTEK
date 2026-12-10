@@ -325,6 +325,23 @@ window.LessonRenderer = (function () {
       });
     }
 
+    if (window.setPageKeyHandler) {
+      window.setPageKeyHandler((e) => {
+        if (e.key === "ArrowLeft" && idx > 0) {
+          idx--;
+          draw();
+        } else if (e.key === "ArrowRight" || e.key === "Enter") {
+          e.preventDefault();
+          if (idx < slides.length - 1) {
+            idx++;
+            draw();
+          } else if (onFinishLesson) {
+            onFinishLesson();
+          }
+        }
+      });
+    }
+
     draw();
   }
 
