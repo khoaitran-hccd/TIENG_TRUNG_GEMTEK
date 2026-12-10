@@ -1,5 +1,12 @@
 window.AppSpeech = (function () {
-  let rate = 0.85;
+  const RATES = [
+    { val: 0.55, label: "0.55x (Rất chậm)" },
+    { val: 0.75, label: "0.75x (Chậm)" },
+    { val: 0.95, label: "0.95x (Chuẩn)" },
+    { val: 1.15, label: "1.15x (Nhanh)" }
+  ];
+  let rateIdx = 1; // Mặc định 0.75x
+  let rate = RATES[rateIdx].val;
   let toastTimer = null;
 
   function showToast(msg) {
@@ -41,13 +48,14 @@ window.AppSpeech = (function () {
   }
 
   function toggleRate() {
-    rate = rate === 0.85 ? 1.05 : 0.85;
-    showToast(`Tốc độ đọc: ${rate === 0.85 ? "Chậm (0.85x)" : "Chuẩn (1.05x)"}`);
+    rateIdx = (rateIdx + 1) % RATES.length;
+    rate = RATES[rateIdx].val;
+    showToast(`Tốc độ đọc: ${RATES[rateIdx].label}`);
     return rate;
   }
 
   function getRateLabel() {
-    return rate === 0.85 ? "🐢 0.85x" : "🐇 1.05x";
+    return `${RATES[rateIdx].val}x`;
   }
 
   // Phân tích Pinyin để hướng dẫn đặt lưỡi, bật hơi & thanh điệu

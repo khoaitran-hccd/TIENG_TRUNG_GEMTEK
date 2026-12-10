@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tiếng Trung Thực Chiến — 7 Chủ Đề</title>
+  <title>Học Tiếng Trung</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Minimal Topbar -->
+    <!-- Centered Minimalist Topbar -->
     <header class="topbar">
       <div class="topbar-inner">
-        <button type="button" class="brand-btn" id="logoHome">
-          <span class="brand-badge hanzi-font">中</span>
-          <span id="topbarTitle">Tiếng Trung Thực Chiến</span>
+        <div class="topbar-spacer"></div>
+        <button type="button" class="brand-btn" id="logoHome" title="Về trang chủ">
+          <span id="topbarTitle">Học Tiếng Trung</span>
         </button>
-
         <div class="topbar-right">
-          <button type="button" class="pill-btn hidden" id="backHomeBtn">← 7 Chủ đề</button>
-          <button type="button" class="pill-btn" id="speedBtn" title="Tốc độ đọc">🐢 0.85x</button>
+          <button type="button" class="pill-btn" id="speedBtn" title="Đổi tốc độ đọc">0.75x</button>
         </div>
       </div>
     </header>
@@ -28,23 +26,16 @@
       <div class="subnav-inner">
         <div class="session-pills" id="sessionPills"></div>
         <div class="mode-switch">
-          <button type="button" class="mode-btn active" data-mode="lesson">📖 Học</button>
-          <button type="button" class="mode-btn" data-mode="flashcard">🗂️ Thẻ</button>
-          <button type="button" class="mode-btn" data-mode="quiz">📝 Thi</button>
+          <button type="button" class="mode-btn active" data-mode="lesson">Học</button>
+          <button type="button" class="mode-btn" data-mode="flashcard">Thẻ</button>
+          <button type="button" class="mode-btn" data-mode="quiz">Thi</button>
         </div>
       </div>
     </div>
 
     <!-- Main Workspace (Fits 100dvh without outer scroll) -->
     <main class="workspace">
-      <section id="homeView" class="home-scroll">
-        <div class="home-header">
-          <h2>Lộ trình 7 Chủ đề Giao tiếp</h2>
-          <span style="font-size:0.8rem; color:var(--text-muted);">Chọn chủ đề để bắt đầu học & kiểm tra</span>
-        </div>
-        <div class="topics-grid" id="topicsGrid"></div>
-      </section>
-
+      <section id="homeView" class="home-carousel-view"></section>
       <section id="topicView" class="hidden" style="flex:1; min-height:0; display:flex; flex-direction:column;"></section>
     </main>
   </div>
