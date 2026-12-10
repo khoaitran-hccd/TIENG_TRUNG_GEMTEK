@@ -76,8 +76,6 @@
 
     homeView.innerHTML = `
       <div class="carousel-stage" id="carouselStage">
-        <button type="button" class="carousel-arrow prev" id="carPrev" title="Chủ đề trước">‹</button>
-        <button type="button" class="carousel-arrow next" id="carNext" title="Chủ đề sau">›</button>
         ${list
           .map((t, i) => {
             const isReady = t.status === "ready";
@@ -171,41 +169,30 @@
       dot.addEventListener("click", () => snapTo(i));
     });
 
-    homeView.querySelector("#carPrev").addEventListener("click", (e) => {
-      e.stopPropagation();
-      moveCarousel(-1);
-    });
-    homeView.querySelector("#carNext").addEventListener("click", (e) => {
-      e.stopPropagation();
-      moveCarousel(1);
-    });
-
-    // Real-time 60fps Pointer Drag-and-Snap (Mouse + Touch)
+    // Real-time 60fps Drag-and-Snap without capturing clicks
     stage.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".carousel-arrow")) return;
       isDragging = true;
       dragMoved = false;
       startX = e.clientX;
       startPos = carouselIdx;
-      stage.setPointerCapture(e.pointerId);
     });
 
-    stage.addEventListener("pointermove", (e) => {
+    function onPointerMove(e) {
       if (!isDragging) return;
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 6) dragMoved = true;
+      if (!dragMoved) return;
       const dragUnit = Math.min(340, window.innerWidth * 0.55);
       currentPos = Math.max(-0.35, Math.min(list.length - 0.65, startPos - dx / dragUnit));
       layoutAt(currentPos, true);
-    });
+    }
 
     function endDrag(e) {
       if (!isDragging) return;
       isDragging = false;
-      try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!dragMoved) return;
       const dx = e.clientX - startX;
       let target = Math.round(currentPos);
-      // Quick flick threshold
       if (target === startPos && Math.abs(dx) > 45) {
         target = startPos + (dx < 0 ? 1 : -1);
       }
@@ -213,8 +200,9 @@
       setTimeout(() => { dragMoved = false; }, 60);
     }
 
-    stage.addEventListener("pointerup", endDrag);
-    stage.addEventListener("pointercancel", endDrag);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
 
     window.setPageKeyHandler((e) => {
       if (e.key === "ArrowLeft") moveCarousel(-1);
