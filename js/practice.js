@@ -44,6 +44,7 @@ window.PracticeEngine = (function () {
     cleanup();
     let scope = "session";
     let onlyUnknown = false;
+    let cardMode = "meaning"; // 'study' (hiện tất cả) | 'pinyin' (chỉ hiện nghĩa) | 'meaning' (chỉ hiện chữ + pinyin)
     let deck = [];
     let idx = 0;
 
@@ -84,7 +85,10 @@ window.PracticeEngine = (function () {
             <button type="button" class="pill-btn" id="fcScopeAll">Toàn chủ đề</button>
             <button type="button" class="pill-btn" id="fcFilterUnknown">Chưa thuộc</button>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn" id="fcModeStudy">📖 Học</button>
+            <button type="button" class="pill-btn" id="fcModePinyin">🔤 Ôn Pinyin</button>
+            <button type="button" class="pill-btn active" id="fcModeMeaning">💡 Ôn Nghĩa</button>
             <button type="button" class="pill-btn ${hidePinyin ? "active" : ""}" id="fcTogglePinyin">${hidePinyin ? "🙈 Pinyin" : "👁️ Pinyin"}</button>
             <button type="button" class="pill-btn" id="fcShuffle">🔀 Xáo</button>
             <button type="button" class="pill-btn" id="fcGoQuiz" style="color:var(--primary); border-color:var(--primary);">📝 Thi →</button>
@@ -102,10 +106,12 @@ window.PracticeEngine = (function () {
                 <span class="pill-btn" id="fcCounter" style="cursor:default;">1 / 1</span>
                 <button type="button" class="pill-btn" id="fcSpeakFront" style="background:var(--primary-soft); color:var(--primary); font-size:0.9rem; padding:8px 16px;">🔊 Nghe</button>
               </div>
-              <div style="margin:auto 0; display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="margin:auto 0; display:flex; flex-direction:column; align-items:center; gap:12px;">
                 <div class="card-hanzi-lg hanzi-font" id="fcZhFront"></div>
                 <div class="card-pinyin-pill" id="fcPyFront"></div>
-                <div style="font-size:0.82rem; color:var(--text-muted);">Space/Enter: Lật • ← →: Chuyển thẻ</div>
+                <div id="fcMeaningFront" class="hidden" style="font-size:clamp(1.4rem, 4vw, 2.2rem); font-weight:700; color:var(--primary);"></div>
+                <div id="fcExampleFront" class="hidden" style="font-size:0.95rem; color:var(--text-muted); background:var(--surface-alt); padding:8px 14px; border-radius:10px; max-width:92%;"></div>
+                <div id="fcFrontHint" style="font-size:0.82rem; color:var(--text-muted);">Space/Enter: Lật • ← →: Chuyển thẻ</div>
               </div>
               <div class="fc-embedded-actions">
                 <button type="button" class="btn btn-danger fc-act-unknown">🔄 Chưa nhớ</button>
@@ -144,10 +150,45 @@ window.PracticeEngine = (function () {
       const isKnown = knownSet.has(item.zh);
 
       container.querySelector("#fcCounter").textContent = `${idx + 1} / ${deck.length}`;
-      container.querySelector("#fcZhFront").textContent = item.zh;
+      const zhFront = container.querySelector("#fcZhFront");
       const pyFront = container.querySelector("#fcPyFront");
+      const meaningFront = container.querySelector("#fcMeaningFront");
+      const exFront = container.querySelector("#fcExampleFront");
+      const frontHint = container.querySelector("#fcFrontHint");
+
+      zhFront.textContent = item.zh;
       pyFront.textContent = formatPy(item.py);
-      pyFront.classList.toggle("blurred", hidePinyin);
+      meaningFront.textContent = item.vi;
+
+      if (cardMode === "study") {
+        // Hiện tất cả: Chữ Hán + Pinyin + Nghĩa
+        zhFront.classList.remove("hidden");
+        pyFront.classList.remove("hidden", "blurred");
+        meaningFront.classList.remove("hidden");
+        if (item.exZh) {
+          exFront.classList.remove("hidden");
+          exFront.innerHTML = `<strong class="hanzi-font">${item.exZh}</strong> (${formatPy(item.exPy)}) — ${item.exVi}`;
+        } else {
+          exFront.classList.add("hidden");
+        }
+        frontHint.textContent = "Chế độ Học (Hiển thị đầy đủ)";
+      } else if (cardMode === "pinyin") {
+        // Chỉ hiện Nghĩa, ẩn Chữ Hán & Pinyin
+        zhFront.classList.add("hidden");
+        pyFront.classList.add("hidden");
+        pyFront.classList.remove("blurred");
+        meaningFront.classList.remove("hidden");
+        exFront.classList.add("hidden");
+        frontHint.textContent = "Space/Enter: Lật xem Chữ Hán & Pinyin";
+      } else {
+        // Ôn Nghĩa: hiện Chữ Hán & Pinyin, ẩn Nghĩa
+        zhFront.classList.remove("hidden");
+        pyFront.classList.remove("hidden");
+        pyFront.classList.toggle("blurred", hidePinyin);
+        meaningFront.classList.add("hidden");
+        exFront.classList.add("hidden");
+        frontHint.textContent = "Space/Enter: Lật xem Nghĩa";
+      }
 
       container.querySelector("#fcZhBack").textContent = item.zh;
       container.querySelector("#fcPyBack").textContent = formatPy(item.py);
@@ -237,6 +278,20 @@ window.PracticeEngine = (function () {
       buildDeck(false);
       updateCard();
     });
+    function setCardMode(mode, activeBtn) {
+      cardMode = mode;
+      ["#fcModeStudy", "#fcModePinyin", "#fcModeMeaning"].forEach((sel) => {
+        container.querySelector(sel).classList.remove("active");
+      });
+      activeBtn.classList.add("active");
+      container.querySelector("#fcTogglePinyin").classList.toggle("hidden", mode !== "meaning");
+      updateCard();
+    }
+
+    container.querySelector("#fcModeStudy").addEventListener("click", (e) => setCardMode("study", e.currentTarget));
+    container.querySelector("#fcModePinyin").addEventListener("click", (e) => setCardMode("pinyin", e.currentTarget));
+    container.querySelector("#fcModeMeaning").addEventListener("click", (e) => setCardMode("meaning", e.currentTarget));
+
     container.querySelector("#fcTogglePinyin").addEventListener("click", (e) => {
       hidePinyin = !hidePinyin;
       e.currentTarget.classList.toggle("active", hidePinyin);
