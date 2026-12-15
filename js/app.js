@@ -4,6 +4,7 @@
   const subnav = document.getElementById("subnav");
   const sessionPills = document.getElementById("sessionPills");
   const speedBtn = document.getElementById("speedBtn");
+  const boiBtn = document.getElementById("boiBtn");
   const topbarTitle = document.getElementById("topbarTitle");
 
   const HANZI_NUMS = ["一", "二", "三", "四", "五", "六", "七"];
@@ -298,6 +299,13 @@
   speedBtn.addEventListener("click", () => {
     window.AppSpeech.toggleRate();
     speedBtn.textContent = window.AppSpeech.getRateLabel();
+  });
+
+  boiBtn.classList.toggle("active", window.AppSpeech.isBoiEnabled());
+  boiBtn.addEventListener("click", () => {
+    const enabled = window.AppSpeech.toggleBoi();
+    boiBtn.classList.toggle("active", enabled);
+    if (activeTopic) renderStage();
   });
 
   renderHome();

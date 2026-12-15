@@ -8,6 +8,17 @@ window.LessonRenderer = (function () {
       .replace(/"/g, "&quot;");
   }
 
+  function formatPy(py) {
+    if (!py) return "";
+    if (window.AppSpeech && window.AppSpeech.isBoiEnabled()) {
+      const boi = window.AppSpeech.toBoi(py);
+      if (boi) {
+        return `${esc(py)} <span style="color:#1f6f54; font-weight:500;">· ${esc(boi)}</span>`;
+      }
+    }
+    return esc(py);
+  }
+
   // Split large blocks into bite-sized slides so nothing overflows or clips
   function buildSlides(session) {
     const slides = [];
@@ -178,7 +189,7 @@ window.LessonRenderer = (function () {
           <div class="v-item" data-speak="${esc(v.zh)}">
             <div style="min-width:0;">
               <div class="v-zh hanzi-font">${esc(v.zh)}</div>
-              <div class="v-py">${esc(v.py)}</div>
+              <div class="v-py">${formatPy(v.py)}</div>
               <div class="v-vi">${esc(v.vi)}</div>
             </div>
             <button type="button" class="speak-mini" data-speak="${esc(v.zh)}">🔊</button>
@@ -205,7 +216,7 @@ window.LessonRenderer = (function () {
                 <div class="v-item" data-speak="${esc(w.zh)}">
                   <div style="min-width:0;">
                     <div class="v-zh hanzi-font">${esc(w.zh)}</div>
-                    <div class="v-py">${esc(w.py)}</div>
+                    <div class="v-py">${formatPy(w.py)}</div>
                     <div class="v-vi">${esc(w.vi)}</div>
                   </div>
                   <button type="button" class="speak-mini" data-speak="${esc(w.zh)}">🔊</button>
@@ -227,7 +238,7 @@ window.LessonRenderer = (function () {
           <div class="row-compact" style="padding:18px 20px;" data-speak="${esc(s.zh)}">
             <div>
               <div class="hanzi-font" style="font-weight:700; font-size:clamp(1.3rem, 2.2vw, 1.75rem); line-height:1.35;">${esc(s.zh)}</div>
-              <div style="font-size:clamp(0.95rem, 1.4vw, 1.12rem); color:var(--accent); font-weight:600; margin-top:6px;">${esc(s.py)}</div>
+              <div style="font-size:clamp(0.95rem, 1.4vw, 1.12rem); color:var(--accent); font-weight:600; margin-top:6px;">${formatPy(s.py)}</div>
               <div style="font-size:clamp(0.95rem, 1.4vw, 1.12rem); color:var(--text-muted); margin-top:4px;">${esc(s.vi)}</div>
             </div>
             <button type="button" class="speak-mini" data-speak="${esc(s.zh)}">🔊</button>
@@ -246,7 +257,7 @@ window.LessonRenderer = (function () {
             <div>
               <span class="role-badge">${esc(l.label)}</span>
               <div class="hanzi-font" style="font-weight:700; font-size:clamp(1.25rem, 2.2vw, 1.6rem); line-height:1.3;">${esc(l.zh)}</div>
-              <div style="font-size:clamp(0.92rem, 1.4vw, 1.08rem); color:var(--accent); font-weight:600; margin-top:3px;">${esc(l.py)}</div>
+              <div style="font-size:clamp(0.92rem, 1.4vw, 1.08rem); color:var(--accent); font-weight:600; margin-top:3px;">${formatPy(l.py)}</div>
               <div style="font-size:clamp(0.92rem, 1.4vw, 1.08rem); color:var(--text-muted); margin-top:2px;">${esc(l.vi)}</div>
             </div>
             <button type="button" class="speak-mini" data-speak="${esc(l.zh)}">🔊</button>

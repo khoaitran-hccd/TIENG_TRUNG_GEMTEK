@@ -21,6 +21,15 @@ window.PracticeEngine = (function () {
     localStorage.setItem("cn_studio_known_words", JSON.stringify([...knownSet]));
   }
 
+  function formatPy(py) {
+    if (!py) return "";
+    if (window.AppSpeech && window.AppSpeech.isBoiEnabled()) {
+      const boi = window.AppSpeech.toBoi(py);
+      if (boi) return `${py} · ${boi}`;
+    }
+    return py;
+  }
+
   function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -137,11 +146,11 @@ window.PracticeEngine = (function () {
       container.querySelector("#fcCounter").textContent = `${idx + 1} / ${deck.length}`;
       container.querySelector("#fcZhFront").textContent = item.zh;
       const pyFront = container.querySelector("#fcPyFront");
-      pyFront.textContent = item.py;
+      pyFront.textContent = formatPy(item.py);
       pyFront.classList.toggle("blurred", hidePinyin);
 
       container.querySelector("#fcZhBack").textContent = item.zh;
-      container.querySelector("#fcPyBack").textContent = item.py;
+      container.querySelector("#fcPyBack").textContent = formatPy(item.py);
       container.querySelector("#fcMeaning").textContent = item.vi;
 
       const badge = container.querySelector("#fcStatusBadge");
@@ -359,7 +368,7 @@ window.PracticeEngine = (function () {
 
         <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; margin:auto 0;">
           <div class="card-hanzi-lg hanzi-font" style="font-size:${item.zh.length > 6 ? "clamp(1.9rem, 4.5vw, 3rem)" : "clamp(3.2rem, 8vw, 4.8rem)"};">${item.zh}</div>
-          <div class="card-pinyin-pill">${item.py}</div>
+          <div class="card-pinyin-pill">${formatPy(item.py)}</div>
           <div style="font-size:1.15rem; font-weight:600; color:var(--primary);">${item.vi}</div>
 
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:6px;">
@@ -652,7 +661,7 @@ window.PracticeEngine = (function () {
             quizType === "listen"
               ? `<button type="button" class="mic-btn" id="qzSpeak">🔊 Nghe và chọn từ đúng</button>`
               : `<div class="card-hanzi-lg hanzi-font">${item.zh}</div>
-                 <div class="card-pinyin-pill ${hidePinyin ? "blurred" : ""}" id="qzPinyin">${item.py}</div>
+                 <div class="card-pinyin-pill ${hidePinyin ? "blurred" : ""}" id="qzPinyin">${formatPy(item.py)}</div>
                  <button type="button" class="pill-btn" id="qzSpeak" style="background:var(--primary-soft); color:var(--primary); font-size:0.95rem; padding:8px 18px;">🔊 Nghe</button>`
           }
         </div>
@@ -663,7 +672,7 @@ window.PracticeEngine = (function () {
               (o, i) => `
             <button type="button" class="quiz-opt" data-zh="${o.zh}">
               <span style="width:30px; height:30px; border-radius:8px; background:#fff; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0;">${letters[i]}</span>
-              <span>${quizType === "listen" ? `<strong class="hanzi-font" style="font-size:1.35rem;">${o.zh}</strong> <span class="opt-py hidden" style="color:var(--accent); font-weight:600;">(${o.py})</span> — ${o.vi}` : o.vi}</span>
+              <span>${quizType === "listen" ? `<strong class="hanzi-font" style="font-size:1.35rem;">${o.zh}</strong> <span class="opt-py hidden" style="color:var(--accent); font-weight:600;">(${formatPy(o.py)})</span> — ${o.vi}` : o.vi}</span>
             </button>`
             )
             .join("")}

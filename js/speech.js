@@ -141,6 +141,169 @@ window.AppSpeech = (function () {
     return { score, charResults, spoken: cleanSpoken || "(Không nghe rõ)" };
   }
 
+  let boiEnabled = localStorage.getItem("cn_studio_boi") !== "0";
+
+  function isBoiEnabled() {
+    return boiEnabled;
+  }
+
+  function toggleBoi() {
+    boiEnabled = !boiEnabled;
+    localStorage.setItem("cn_studio_boi", boiEnabled ? "1" : "0");
+    showToast(boiEnabled ? "Đã bật phiên âm bồi" : "Đã tắt phiên âm bồi");
+    return boiEnabled;
+  }
+
+  const TONE_MAP = {
+    "ā": ["a", 1], "á": ["a", 2], "ǎ": ["a", 3], "à": ["a", 4],
+    "ē": ["e", 1], "é": ["e", 2], "ě": ["e", 3], "è": ["e", 4],
+    "ī": ["i", 1], "í": ["i", 2], "ǐ": ["i", 3], "ì": ["i", 4],
+    "ō": ["o", 1], "ó": ["o", 2], "ǒ": ["o", 3], "ò": ["o", 4],
+    "ū": ["u", 1], "ú": ["u", 2], "ǔ": ["u", 3], "ù": ["u", 4],
+    "ǖ": ["ü", 1], "ǘ": ["ü", 2], "ǚ": ["ü", 3], "ǜ": ["ü", 4]
+  };
+
+  function stripTone(syl) {
+    let tone = 0;
+    let plain = "";
+    for (const ch of syl) {
+      if (TONE_MAP[ch]) {
+        plain += TONE_MAP[ch][0];
+        tone = TONE_MAP[ch][1];
+      } else {
+        plain += ch;
+      }
+    }
+    return { plain, tone };
+  }
+
+  function applyViTone(word, tone) {
+    if (!tone || tone === 1) return word;
+    // Map tones to Vietnamese marks on the main vowel
+    const marks = {
+      "a": ["a", "á", "ả", "ạ"],
+      "ă": ["ă", "ắ", "ẳ", "ặ"],
+      "â": ["â", "ấ", "ẩ", "ậ"],
+      "e": ["e", "é", "ẻ", "ẹ"],
+      "ê": ["ê", "ế", "ể", "ệ"],
+      "i": ["i", "í", "ỉ", "ị"],
+      "o": ["o", "ó", "ỏ", "ọ"],
+      "ô": ["ô", "ố", "ổ", "ộ"],
+      "ơ": ["ơ", "ớ", "ở", "ợ"],
+      "u": ["u", "ú", "ủ", "ụ"],
+      "ư": ["ư", "ứ", "ử", "ự"],
+      "y": ["y", "ý", "ỷ", "ỵ"]
+    };
+    // Priority vowel for tone placement
+    if (word.includes("ưa")) {
+      const idx = word.indexOf("ư");
+      return word.slice(0, idx) + marks["ư"][tone - 1] + word.slice(idx + 1);
+    }
+    const vowels = ["a", "ă", "â", "e", "ê", "o", "ô", "ơ", "u", "ư", "i", "y"];
+    let targetIdx = -1;
+    // Prefer a/e/o, then last vowel
+    for (const v of ["a", "ă", "â", "e", "ê", "o", "ô", "ơ"]) {
+      const idx = word.indexOf(v);
+      if (idx !== -1) { targetIdx = idx; break; }
+    }
+    if (targetIdx === -1) {
+      for (let i = word.length - 1; i >= 0; i--) {
+        if (vowels.includes(word[i])) { targetIdx = i; break; }
+      }
+    }
+    if (targetIdx === -1) return word;
+    const ch = word[targetIdx];
+    const rep = marks[ch][tone - 1];
+    return word.slice(0, targetIdx) + rep + word.slice(targetIdx + 1);
+  }
+
+  function syllableToBoi(rawSyl) {
+    const { plain, tone } = stripTone(rawSyl.toLowerCase());
+    if (!plain) return rawSyl;
+
+    const m = plain.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(.*)$/);
+    const init = m[1] || "";
+    let fin = m[2] || "";
+
+    const INIT_MAP = {
+      zh: "tr", ch: "ch'", sh: "s", r: "gi",
+      z: "ch", c: "x'", s: "x",
+      j: "ch", q: "ch'", x: "x",
+      b: "p", p: "p'", m: "m", f: "ph",
+      d: "t", t: "th", n: "n", l: "l",
+      g: "c", k: "kh", h: "h",
+      y: "d", w: "u"
+    };
+
+    // Special syllable shortcuts
+    if (plain === "er") return applyViTone("ơ", tone);
+    if (plain === "yi") return applyViTone("i", tone);
+    if (plain === "wu") return applyViTone("u", tone);
+    if (plain === "yu") return applyViTone("uy", tone);
+    if (plain === "ye") return applyViTone("dê", tone);
+    if (plain === "yue") return applyViTone("duyê", tone);
+    if (plain === "yuan") return applyViTone("duyên", tone);
+    if (plain === "yun") return applyViTone("duyn", tone);
+
+    // Finals mapping
+    let viFin = fin;
+    if (fin === "i" && ["zh", "ch", "sh", "r", "z", "c", "s"].includes(init)) {
+      viFin = "ư";
+    } else if (["j", "q", "x"].includes(init) && fin.startsWith("u")) {
+      fin = "ü" + fin.slice(1);
+    }
+
+    const FIN_MAP = {
+      a: "a", o: "o", e: "ưa", i: "i", u: "u", "ü": "uy",
+      ai: "ai", ei: "ây", ao: "ao", ou: "âu",
+      an: "an", en: "ân", ang: "ang", eng: "âng", ong: "ung",
+      ia: "ia", ie: "iê", iao: "eo", iu: "iêu",
+      ian: "iên", in: "in", iang: "iang", ing: "inh", iong: "iung",
+      ua: "oa", uo: "ua", uai: "oai", ui: "uây",
+      uan: "oan", un: "uân", uang: "oang",
+      "üe": "uyê", "üan": "uyên", "ün": "uyn"
+    };
+
+    if (viFin !== "ư") {
+      viFin = FIN_MAP[fin] || fin;
+    }
+
+    // Refine d/t/n/l/g/k/h + e -> ơ/ưa, w + uo -> ua
+    if (init === "w" && viFin.startsWith("u")) viFin = viFin.slice(1) || "u";
+    if (init === "y" && (fin.startsWith("i") || fin.startsWith("ü"))) {
+      // y + in -> in, y + ing -> inh
+      if (fin === "in" || fin === "ing") return applyViTone(viFin, tone);
+    }
+
+    let viInit = INIT_MAP[init] || "";
+    if (init === "g" && (viFin.startsWith("i") || viFin.startsWith("e") || viFin.startsWith("ê"))) {
+      viInit = "k";
+    }
+    if (init === "k" && !viInit) viInit = "kh";
+
+    return applyViTone(viInit + viFin, tone);
+  }
+
+  function toBoi(pinyinStr) {
+    if (!pinyinStr) return "";
+    // Process token by token, preserving slashes and punctuation
+    return String(pinyinStr)
+      .split(/(\s+|\/|[.,!?;:()\-]+)/)
+      .map((part) => {
+        if (!part || /^[\s/.,!?;:()\-]+$/.test(part)) return part === "/" ? " / " : part;
+        // Keep uppercase acronyms like BOM, IPQC, NG, WIP, SMT
+        if (/^[A-Z0-9]+$/.test(part)) return part;
+        // Split joined Pinyin syllables (lookahead prevents stealing initial of next syllable)
+        const sylRegex = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng(?![aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|n(?![aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜg])|r(?![aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]))?/gi;
+        const matches = part.match(sylRegex);
+        if (!matches) return part;
+        return matches.map(syllableToBoi).join(" ");
+      })
+      .join("")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
   }
@@ -151,6 +314,9 @@ window.AppSpeech = (function () {
     getRateLabel,
     showToast,
     getArticulationTips,
-    evaluateSpeech
+    evaluateSpeech,
+    toBoi,
+    isBoiEnabled,
+    toggleBoi
   };
 })();
