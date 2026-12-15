@@ -535,6 +535,50 @@ window.COURSE_TOPICS["topic-01"] = {
     },
 
     // =========================================================================
+    // BÀI TẬP BUỔI 4 (25 TỪ MỚI)
+    // =========================================================================
+    {
+      id: "s4-ex",
+      badge: "BT Buổi 4",
+      isExercise: true,
+      title: "Bài tập Từ mới Buổi 4 (25 từ)",
+      objective: "Ôn luyện và kiểm tra riêng 25 từ mới về Mã liệu & Nguyên vật liệu.",
+      blocks: [
+        {
+          type: "vocab",
+          title: "25 Từ mới Buổi 4",
+          items: [
+            { zh: "料号", py: "liàohào", vi: "1. Mã vật liệu (Part Number)" },
+            { zh: "料卷", py: "liàojuǎn", vi: "2. Cuộn liệu (Liệu cuộn SMT)" },
+            { zh: "散料/爆料", py: "sǎnliào/bàoliào", vi: "3. Liệu rơi / Liệu lẻ" },
+            { zh: "备料", py: "bèiliào", vi: "4. Chuẩn bị liệu" },
+            { zh: "领料", py: "lǐngliào", vi: "5. Lấy liệu / Nhận liệu" },
+            { zh: "发料", py: "fāliào", vi: "6. Phát liệu / Cấp liệu" },
+            { zh: "缺料", py: "quēliào", vi: "7. Thiếu liệu" },
+            { zh: "错料", py: "cuòliào", vi: "8. Sai liệu / Nhầm liệu" },
+            { zh: "余料", py: "yúliào", vi: "9. Liệu thừa" },
+            { zh: "损耗", py: "sǔnhào", vi: "10. Hao hụt" },
+            { zh: "扫码", py: "sǎomǎ", vi: "11. Quét mã vạch (Scan)" },
+            { zh: "条形码", py: "tiáoxíngmǎ", vi: "12. Mã vạch (Barcode)" },
+            { zh: "标签", py: "biāoqiān", vi: "13. Tem nhãn (Label)" },
+            { zh: "核对", py: "héduì", vi: "14. Đối chiếu / Check lại" },
+            { zh: "贴片", py: "tiēpiàn", vi: "15. Dán linh kiện (SMT)" },
+            { zh: "站位", py: "zhànwèi", vi: "16. Vị trí cắm/dán liệu trên máy" },
+            { zh: "接料", py: "jiēliào", vi: "17. Nối liệu (Nối cuộn SMT)" },
+            { zh: "接料带", py: "jiēliàodài", vi: "18. Băng keo nối liệu" },
+            { zh: "错发", py: "cuòfā", vi: "19. Phát nhầm / phát sai" },
+            { zh: "退料", py: "tuìliào", vi: "20. Trả lại liệu" },
+            { zh: "等待料", py: "děngdàiliào", vi: "21. Chờ liệu" },
+            { zh: "盘点", py: "pándiǎn", vi: "22. Kiểm kê tài sản/vật tư" },
+            { zh: "损耗率", py: "sǔnhàolǜ", vi: "23. Tỷ lệ hao hụt" },
+            { zh: "拆封", py: "chāifēng", vi: "24. Bóc tép / Bóc bao bì" },
+            { zh: "防潮袋", py: "fángcháodài", vi: "25. Túi chống ẩm" }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
     // BUỔI 5
     // =========================================================================
     {

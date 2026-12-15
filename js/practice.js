@@ -289,7 +289,7 @@ window.PracticeEngine = (function () {
     let quizType = "meaning"; // 'meaning' | 'listen' | 'speak'
     let speakKind = "vocab";  // 'phonetic' | 'vocab' | 'sentence'
     let focusMode = false;    // Chế độ tập trung mic liên tục
-    let quizAll = false;      // false = 12 câu, true = tất cả từ
+    let quizAll = Boolean(currentSession.isExercise); // Bài tập riêng mặc định thi tất cả từ
     let questions = [];
     let qIdx = 0;
     let score = 0;
@@ -743,7 +743,7 @@ window.PracticeEngine = (function () {
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             <button type="button" class="pill-btn active" id="qzScopeSession">${currentSession.badge}</button>
             <button type="button" class="pill-btn" id="qzScopeAll">Toàn chủ đề</button>
-            <button type="button" class="pill-btn" id="qzLimitToggle" title="Chuyển giữa 12 câu ngẫu nhiên và toàn bộ từ">12 câu</button>
+            <button type="button" class="pill-btn ${quizAll ? "active" : ""}" id="qzLimitToggle" title="Chuyển giữa 12 câu ngẫu nhiên và toàn bộ từ">${quizAll ? "Tất cả từ" : "12 câu"}</button>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             <button type="button" class="pill-btn ${hidePinyin ? "active" : ""}" id="qzTogglePinyin">${hidePinyin ? "🙈 Pinyin" : "👁️ Pinyin"}</button>
